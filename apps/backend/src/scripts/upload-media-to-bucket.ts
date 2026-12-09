@@ -39,6 +39,7 @@ const PRODUCT_MEDIA: MediaMapping[] = [
 function resolveStorefrontImagesDir(): string {
   const candidates = [
     process.env.STOREFRONT_IMAGES_DIR,
+    path.resolve(process.cwd(), "assets/catalog-images"),
     path.resolve(process.cwd(), "../storefront/public/images"),
     path.resolve(process.cwd(), "apps/storefront/public/images"),
   ].filter(Boolean) as string[]
@@ -55,17 +56,29 @@ function resolveStorefrontImagesDir(): string {
 }
 
 /**
- * One-time / idempotent script to upload product catalog images (jars & spices)
- * to the configured Medusa File Provider (Railway Bucket) and attach their
- * public /media/* URLs to each product in Medusa.
+ * Uploads product catalog images (jars & spices) to the configured Medusa File
+ * Provider (Railway Bucket) and attaches their /media/* URLs to each product.
+ * When `force` is false (default during preDeploy seed), products that already
+ * have a /media/ thumbnail are skipped so repeated deploys are instant and idempotent.
  */
-export default async function uploadMediaToBucket({ container }: ExecArgs) {
+export async function syncCatalogMediaToBucket(
+  container: ExecArgs["container"],
+  opts: { force?: boolean } = {}
+) {
+  const bucketConfigured = Boolean(
+    (process.env.BUCKET_NAME || process.env.BUCKET) &&
+      (process.env.BUCKET_ENDPOINT || process.env.ENDPOINT)
+  )
+  if (!bucketConfigured) {
+    return
+  }
+
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
   const fileModuleService = container.resolve(Modules.FILE)
   const productModuleService = container.resolve(Modules.PRODUCT)
 
   const imagesDir = resolveStorefrontImagesDir()
-  logger.info(`Reading catalog images from ${imagesDir}`)
+  logger.info(`Checking catalog media in ${imagesDir}...`)
 
   for (const mapping of PRODUCT_MEDIA) {
     const [product] = await productModuleService.listProducts(
@@ -75,6 +88,18 @@ export default async function uploadMediaToBucket({ container }: ExecArgs) {
 
     if (!product) {
       logger.warn(`Product with handle "${mapping.handle}" not found; skipping.`)
+      continue
+    }
+
+    const existingMeta = (product.metadata || {}) as Record<string, unknown>
+    const alreadyMigrated =
+      !opts.force &&
+      typeof product.thumbnail === "string" &&
+      product.thumbnail.includes("/media/") &&
+      typeof existingMeta.accent_image === "string" &&
+      existingMeta.accent_image.includes("/media/")
+
+    if (alreadyMigrated) {
       continue
     }
 
@@ -103,7 +128,6 @@ export default async function uploadMediaToBucket({ container }: ExecArgs) {
       },
     ])
 
-    const existingMetadata = (product.metadata || {}) as Record<string, unknown>
     await updateProductsWorkflow(container).run({
       input: {
         products: [
@@ -112,7 +136,7 @@ export default async function uploadMediaToBucket({ container }: ExecArgs) {
             thumbnail: jarUploaded.url,
             images: [{ url: jarUploaded.url }],
             metadata: {
-              ...existingMetadata,
+              ...existingMeta,
               accent_image: spiceUploaded.url,
             },
           },
@@ -125,5 +149,9 @@ export default async function uploadMediaToBucket({ container }: ExecArgs) {
     )
   }
 
-  logger.info("Catalog media upload complete.")
+  logger.info("Catalog media sync complete.")
+}
+
+export default async function uploadMediaToBucket({ container }: ExecArgs) {
+  await syncCatalogMediaToBucket(container, { force: true })
 }

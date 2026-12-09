@@ -19,6 +19,7 @@ import {
   updateProductsWorkflow,
   updateStoresWorkflow,
 } from "@medusajs/medusa/core-flows"
+import { syncCatalogMediaToBucket } from "./upload-media-to-bucket"
 
 interface RegionSeed {
   name: string
@@ -665,6 +666,8 @@ export default async function seed({ container }: ExecArgs) {
       logger.info(`Admin user ${seedAdminEmail} already exists; skipping.`)
     }
   }
+
+  await syncCatalogMediaToBucket(container)
 
   logger.info("Seed completed successfully.")
 }
