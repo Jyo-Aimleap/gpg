@@ -25,6 +25,7 @@ import { PAGE_SEO } from '../../../data/seo';
 
 <script>
   import { medusa } from '../../../lib/medusa';
+  import { AUTH_RETURN_TO_KEY, persistGoogleSignIn } from '../../../lib/google-auth';
 
   const titleEl = document.getElementById('oauth-cb-title');
   const statusEl = document.getElementById('oauth-cb-status');
@@ -48,11 +49,18 @@ import { PAGE_SEO } from '../../../data/seo';
       if (typeof token !== 'string' || !token) {
         throw new Error('No authentication token returned.');
       }
-      localStorage.setItem('medusa_auth_token', token);
-      window.dispatchEvent(new CustomEvent('gg-auth-changed'));
-      window.location.replace('/my-account/');
+      persistGoogleSignIn(token);
+
+      const rawReturnTo = localStorage.getItem(AUTH_RETURN_TO_KEY);
+      localStorage.removeItem(AUTH_RETURN_TO_KEY);
+      const target =
+        rawReturnTo && rawReturnTo.startsWith('/') && !rawReturnTo.startsWith('//')
+          ? rawReturnTo
+          : '/my-account/';
+      window.location.replace(target);
     } catch (err: any) {
       localStorage.removeItem('gg_pending_sign_in_method');
+      localStorage.removeItem(AUTH_RETURN_TO_KEY);
       showFailure(err?.message || 'Could not complete Google sign-in.');
     }
   }

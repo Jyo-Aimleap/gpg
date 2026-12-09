@@ -35,3 +35,32 @@ const schemas = [
   <FaqSection />
   <ClosingCtaSection />
 </BaseLayout>
+
+<script>
+  import { GOOGLE_CLIENT_ID, medusa } from '../lib/medusa';
+  import {
+    AUTH_TOKEN_KEY,
+    LAST_SIGN_IN_METHOD_KEY,
+    initGoogleOneTap,
+  } from '../lib/google-auth';
+
+  async function maybeAutoSignInReturningGoogleUser() {
+    if (!GOOGLE_CLIENT_ID) return;
+    if (localStorage.getItem(LAST_SIGN_IN_METHOD_KEY) !== 'google') return;
+
+    const existingToken = localStorage.getItem(AUTH_TOKEN_KEY);
+    if (existingToken) {
+      try {
+        await medusa.client.setToken(existingToken);
+        await medusa.store.customer.retrieve();
+        return; // Already signed in with a valid token
+      } catch {
+        // Token expired; proceed with silent One Tap
+      }
+    }
+
+    initGoogleOneTap({ autoSelect: true });
+  }
+
+  maybeAutoSignInReturningGoogleUser();
+</script>
