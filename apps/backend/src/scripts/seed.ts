@@ -13,6 +13,7 @@ import {
   createShippingOptionsWorkflow,
   createShippingProfilesWorkflow,
   createStockLocationsWorkflow,
+  createUserAccountWorkflow,
   linkSalesChannelsToApiKeyWorkflow,
   linkSalesChannelsToStockLocationWorkflow,
   updateStoresWorkflow,
@@ -453,6 +454,38 @@ export default async function seed({ container }: ExecArgs) {
       logger.info(
         `Stocked 100 units for ${levelsToCreate.length} SKU(s) at India Warehouse.`
       )
+    }
+  }
+
+  // 8. Optional Admin User Seed (idempotent; only runs when SEED_ADMIN_EMAIL & SEED_ADMIN_PASSWORD are set)
+  const seedAdminEmail = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase()
+  const seedAdminPassword = process.env.SEED_ADMIN_PASSWORD
+  if (seedAdminEmail && seedAdminPassword) {
+    const userModuleService = container.resolve(Modules.USER)
+    const authModuleService = container.resolve(Modules.AUTH)
+    const existingUsers = await userModuleService.listUsers({
+      email: seedAdminEmail,
+    })
+
+    if (existingUsers.length === 0) {
+      const reg = await authModuleService.register("emailpass", {
+        body: { email: seedAdminEmail, password: seedAdminPassword },
+      } as any)
+      if (!reg.success || !reg.authIdentity) {
+        logger.warn(
+          `Could not register auth identity for seed admin ${seedAdminEmail}: ${reg.error ?? "unknown error"}`
+        )
+      } else {
+        await createUserAccountWorkflow(container).run({
+          input: {
+            authIdentityId: reg.authIdentity.id,
+            userData: { email: seedAdminEmail },
+          },
+        })
+        logger.info(`Seeded admin user: ${seedAdminEmail}`)
+      }
+    } else {
+      logger.info(`Admin user ${seedAdminEmail} already exists; skipping.`)
     }
   }
 
