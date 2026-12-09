@@ -484,6 +484,29 @@ export default async function seed({ container }: ExecArgs) {
         })
         logger.info(`Seeded admin user: ${seedAdminEmail}`)
       }
+    } else if (process.env.SEED_ADMIN_RESET === "true") {
+      const updateRes = await authModuleService.updateProvider("emailpass", {
+        entity_id: seedAdminEmail,
+        password: seedAdminPassword,
+      })
+      if (updateRes.success) {
+        logger.info(`Reset password for admin user: ${seedAdminEmail}`)
+      } else {
+        const reg = await authModuleService.register("emailpass", {
+          body: { email: seedAdminEmail, password: seedAdminPassword },
+        } as any)
+        if (reg.success && reg.authIdentity) {
+          await authModuleService.updateAuthIdentities({
+            id: reg.authIdentity.id,
+            app_metadata: { user_id: existingUsers[0].id },
+          })
+          logger.info(`Linked & set password for admin user: ${seedAdminEmail}`)
+        } else {
+          logger.warn(
+            `Could not reset password for ${seedAdminEmail}: ${updateRes.error ?? reg.error ?? "unknown error"}`
+          )
+        }
+      }
     } else {
       logger.info(`Admin user ${seedAdminEmail} already exists; skipping.`)
     }
