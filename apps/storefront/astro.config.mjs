@@ -6,8 +6,14 @@ import tailwindcss from '@tailwindcss/vite';
 
 const NOINDEX_PREFIXES = ['/cart', '/checkout', '/my-account', '/auth'];
 
+const siteUrl =
+  process.env.SITE_URL ||
+  (process.env.RAILWAY_PUBLIC_DOMAIN
+    ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`
+    : 'https://mygrandpasgarden.com');
+
 export default defineConfig({
-  site: 'https://mygrandpasgarden.com',
+  site: siteUrl,
   devToolbar: {
     enabled: false,
   },
