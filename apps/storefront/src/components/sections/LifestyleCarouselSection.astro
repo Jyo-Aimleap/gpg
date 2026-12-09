@@ -1,0 +1,196 @@
+---
+const slides = [
+  {
+    tab: 'Hand-Selected',
+    label: 'step 01 · harvest',
+    title: 'picked only when fully ripe',
+    description:
+      'Only mature fruit from our own Malabar trees is picked, split, and sorted by hand so every batch starts at peak potency.',
+    image: '/images/media/nut1-768x1365.webp',
+    alt: 'Hand-selected ripe nutmeg fruit from Malabar trees',
+  },
+  {
+    tab: 'Naturally Dried',
+    label: 'step 02 · sun & air',
+    title: 'slow-dried to lock in oils',
+    description:
+      'Seeds and mace are dried slowly under gentle Kerala warmth to preserve the essential oils that carry true aroma.',
+    image: '/images/media/nut-768x1365.webp',
+    alt: 'Naturally dried Malabar nutmeg seeds and mace',
+  },
+  {
+    tab: 'Hand-Milled',
+    label: 'step 03 · small batch',
+    title: 'milled fresh, sealed tight',
+    description:
+      'Traditional small-batch milling keeps flavour and natural warmth intact. No fillers, no anti-caking agents — ever.',
+    image: '/images/media/ChatGPT-Image-Sep-3-2026-01_32_52-AM-768x1152.webp',
+    alt: 'Hand-milled and sealed spice jars',
+  },
+  {
+    tab: 'Morning Chai',
+    label: 'daily ritual',
+    title: 'elevate your morning chai',
+    description:
+      'A tiny pinch of freshly milled Malabar cardamom powder turns everyday tea and filter coffee into a warm, fragrant ritual.',
+    image: '/images/media/WhatsApp-Image-2026-09-21-at-1.57.38-PM-768x1365.webp',
+    alt: 'Shaded spice trees in Malabar Kerala',
+  },
+  {
+    tab: 'Everyday Curries',
+    label: 'home cooking',
+    title: 'bold warmth in every pot',
+    description:
+      'Single-origin Malabar black pepper brings clean piperine heat to rasam, stir-fries, and slow-simmered family curries.',
+    image: '/images/media/WhatsApp-Image-2026-09-21-at-1.57.37-PM-768x1365.webp',
+    alt: 'Lush green spice plantation in Malabar',
+  },
+  {
+    tab: 'Festive Baking',
+    label: 'sweet & warm',
+    title: 'payasam, cakes & warm milk',
+    description:
+      'Pure Jaathikka Podi (nutmeg powder) adds unmistakable Kerala richness to payasam, spiced bakes, and bedtime warm milk.',
+    image: '/images/media/WhatsApp-Image-2026-09-22-at-8.45.30-PM-1-768x1365.webp',
+    alt: 'Hand-harvested Malabar spices at family farm',
+  },
+];
+---
+
+<section class="relative bg-marigold text-white pt-16 pb-20 sm:pt-24 sm:pb-24 overflow-hidden" data-reveal>
+  <!-- Top Gentle Curve -->
+  <div class="absolute top-0 left-0 right-0 overflow-hidden leading-none pointer-events-none">
+    <svg viewBox="0 0 1440 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-8 sm:h-10 text-white" preserveAspectRatio="none">
+      <path d="M0 48C480 0 960 0 1440 48V0H0V48Z" fill="currentColor" />
+    </svg>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8">
+    <div class="text-center space-y-3 max-w-2xl mx-auto">
+      <span class="inline-block rounded-full bg-green text-white text-xs font-bold lowercase px-4 py-1.5">
+        from our farm to your kitchen
+      </span>
+      <h2 class="noka-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white">
+        how every jar is made
+      </h2>
+    </div>
+
+    <!-- Category Tabs -->
+    <div
+      role="tablist"
+      aria-label="Process and usage categories"
+      class="flex flex-wrap items-center justify-center gap-2 sm:gap-3"
+    >
+      {slides.map((s, idx) => (
+        <button
+          type="button"
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-lifestyle-tab={idx}
+          class:list={[
+            'rounded-full px-4 py-2 text-xs sm:text-sm font-bold lowercase transition-all cursor-pointer',
+            idx === 0
+              ? 'bg-white text-ink shadow-md'
+              : 'bg-white/20 text-white hover:bg-white/30',
+          ]}
+        >
+          {s.tab}
+        </button>
+      ))}
+    </div>
+
+    <!-- White Rounded Split Card -->
+    <div class="rounded-[2rem] bg-white text-ink p-4 sm:p-6 lg:p-8 shadow-2xl">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+        <div class="lg:col-span-5 h-[340px] sm:h-[420px] lg:h-[460px] rounded-[1.5rem] overflow-hidden bg-cream/60 flex items-center justify-center p-2">
+          <img
+            id="gg-lifestyle-img"
+            src={slides[0].image}
+            alt={slides[0].alt}
+            width="768"
+            height="1365"
+            loading="lazy"
+            class="max-h-full max-w-full w-auto h-full object-contain rounded-2xl transition-opacity duration-300"
+          />
+        </div>
+
+        <div class="lg:col-span-7 space-y-5 px-2 sm:px-4 py-2">
+          <p id="gg-lifestyle-label" class="text-xs font-bold uppercase tracking-widest text-marigold-dark">
+            {slides[0].label}
+          </p>
+          <h3 id="gg-lifestyle-title" class="noka-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-ink">
+            {slides[0].title}
+          </h3>
+          <p id="gg-lifestyle-desc" class="text-sm sm:text-base text-muted leading-relaxed">
+            {slides[0].description}
+          </p>
+
+          <!-- 6-Segment Progress Bar -->
+          <div class="pt-4 flex items-center gap-2" aria-hidden="true">
+            {slides.map((_, idx) => (
+              <button
+                type="button"
+                data-lifestyle-dot={idx}
+                class:list={[
+                  'h-1.5 flex-1 rounded-full transition-colors cursor-pointer',
+                  idx === 0 ? 'bg-ink' : 'bg-line hover:bg-muted/40',
+                ]}
+              ></button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script define:vars={{ slides }}>
+  const tabs = document.querySelectorAll('[data-lifestyle-tab]');
+  const dots = document.querySelectorAll('[data-lifestyle-dot]');
+  const img = document.getElementById('gg-lifestyle-img');
+  const label = document.getElementById('gg-lifestyle-label');
+  const title = document.getElementById('gg-lifestyle-title');
+  const desc = document.getElementById('gg-lifestyle-desc');
+
+  function activateSlide(index) {
+    const s = slides[index];
+    if (!s) return;
+
+    if (img) {
+      img.setAttribute('src', s.image);
+      img.setAttribute('alt', s.alt);
+    }
+    if (label) label.textContent = s.label;
+    if (title) title.textContent = s.title;
+    if (desc) desc.textContent = s.description;
+
+    tabs.forEach((btn, i) => {
+      const active = i === index;
+      btn.setAttribute('aria-selected', String(active));
+      btn.classList.toggle('bg-white', active);
+      btn.classList.toggle('text-ink', active);
+      btn.classList.toggle('shadow-md', active);
+      btn.classList.toggle('bg-white/20', !active);
+      btn.classList.toggle('text-white', !active);
+      btn.classList.toggle('hover:bg-white/30', !active);
+    });
+
+    dots.forEach((dot, i) => {
+      const active = i === index;
+      dot.classList.toggle('bg-ink', active);
+      dot.classList.toggle('bg-line', !active);
+    });
+  }
+
+  tabs.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activateSlide(Number(btn.getAttribute('data-lifestyle-tab')));
+    });
+  });
+
+  dots.forEach((dot) => {
+    dot.addEventListener('click', () => {
+      activateSlide(Number(dot.getAttribute('data-lifestyle-dot')));
+    });
+  });
+</script>

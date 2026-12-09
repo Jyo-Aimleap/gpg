@@ -1,0 +1,72 @@
+---
+const farmPhotos = [
+  {
+    src: '/images/media/WhatsApp-Image-2026-09-21-at-1.57.38-PM-768x1365.webp',
+    alt: 'Mature nutmeg trees growing under the Malabar forest canopy in Kerala',
+  },
+  {
+    src: '/images/media/WhatsApp-Image-2026-09-21-at-1.57.37-PM-768x1365.webp',
+    alt: 'Lush green spice plantation in Malabar during monsoon season',
+  },
+  {
+    src: '/images/media/WhatsApp-Image-2026-09-22-at-8.45.30-PM-1-768x1365.webp',
+    alt: 'Hand-harvested Malabar spices at Grandpa’s Garden family farm',
+  },
+  {
+    src: '/images/media/nut-768x1365.webp',
+    alt: 'Naturally dried Malabar nutmeg seeds and mace',
+  },
+  {
+    src: '/images/media/nut1-768x1365.webp',
+    alt: 'Ripe nutmeg fruit split open to reveal the bright red mace',
+  },
+  {
+    src: '/images/media/WhatsApp-Image-2026-09-21-at-1.57.38-PM-1-768x1365.webp',
+    alt: 'Shaded spice grove with coconut palms and nutmeg trees',
+  },
+  {
+    src: '/images/media/WhatsApp-Image-2026-09-21-at-1.57.37-PM-1-768x1365.webp',
+    alt: 'Organic Malabar soil and heritage spice trees tended by hand',
+  },
+  {
+    src: '/images/media/WhatsApp-Image-2026-09-21-at-1.57.38-PM-2-768x1365.webp',
+    alt: 'Sunlight filtering through the family spice farm in Kerala',
+  },
+];
+---
+
+<section class="py-16 sm:py-20 bg-white" data-reveal>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+    <div class="text-center max-w-2xl mx-auto space-y-3">
+      <h2 class="noka-display text-3xl sm:text-5xl font-extrabold text-ink">
+        @mygrandpasgarden
+      </h2>
+      <p class="text-muted text-sm sm:text-base lowercase">
+        straight from our family grove in malabar, kerala.
+      </p>
+      <div class="pt-1">
+        <a
+          href="/our-farm/"
+          class="inline-flex items-center gap-2 rounded-full bg-green hover:bg-green-hover text-white font-bold text-xs sm:text-sm lowercase px-6 py-2.5 transition-colors"
+        >
+          visit our farm
+        </a>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 sm:gap-4">
+      {farmPhotos.map((photo) => (
+        <div class="rounded-3xl overflow-hidden aspect-[3/4] bg-cream shadow-xs group">
+          <img
+            src={photo.src}
+            alt={photo.alt}
+            width="768"
+            height="1365"
+            loading="lazy"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

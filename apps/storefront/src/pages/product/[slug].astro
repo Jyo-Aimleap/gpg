@@ -1,0 +1,373 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductCard from '../../components/sections/ProductCard.astro';
+import IconStripSection from '../../components/sections/IconStripSection.astro';
+import BenefitsSplitSection from '../../components/sections/BenefitsSplitSection.astro';
+import QualityFreeFromSection from '../../components/sections/QualityFreeFromSection.astro';
+import FaqSection from '../../components/sections/FaqSection.astro';
+import { PRODUCTS, TAG_LABELS, type Product } from '../../data/products';
+import { FAQS } from '../../data/faqs';
+import { buildProductSchema, buildBreadcrumbSchema, buildFaqSchema } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return PRODUCTS.map((product) => ({
+    params: { slug: product.slug },
+    props: { product },
+  }));
+}
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+const related = PRODUCTS.filter((p) => p.slug !== product.slug);
+
+const twoPackPrice = product.price * 2;
+const threePackPrice = product.price * 3;
+
+const schemas = [
+  buildProductSchema(product, Astro.site),
+  buildBreadcrumbSchema(
+    [
+      { name: 'Home', path: '/' },
+      { name: product.categoryName, path: `/product-category/${product.categorySlug}/` },
+      { name: product.name, path: `/product/${product.slug}/` },
+    ],
+    Astro.site
+  ),
+  buildFaqSchema(FAQS),
+];
+---
+
+<BaseLayout
+  seo={{
+    title: `${product.name} – My Grandpa's Garden`,
+    description: product.shortDescription,
+    ogImage: product.image,
+    ogType: 'product',
+  }}
+  schemas={schemas}
+>
+  <section class="pt-4 pb-10 sm:pt-6 sm:pb-14 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <nav aria-label="Breadcrumb" class="text-xs font-semibold lowercase text-muted mb-4 flex items-center gap-2">
+        <a href="/" class="hover:text-green">home</a>
+        <span>/</span>
+        <a href={`/product-category/${product.categorySlug}/`} class="hover:text-green">
+          {product.categoryName}
+        </a>
+        <span>/</span>
+        <span class="text-forest">{product.name}</span>
+      </nav>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <!-- Noka-style Color-Blocked Floating Jar Stage -->
+        <div
+          class="lg:col-span-6 relative rounded-[2rem] p-6 sm:p-8 h-[370px] sm:h-[450px] lg:h-[530px] flex items-center justify-center shadow-xl overflow-hidden group"
+          style={`background-color: ${product.cardBg};`}
+        >
+          <span class="absolute top-5 left-5 z-30 rounded-full bg-white text-ink text-xs font-extrabold lowercase px-3.5 py-1.5 shadow-sm">
+            {product.discountBadge}
+          </span>
+          <span class="absolute top-5 right-5 z-30 rounded-full bg-white/20 backdrop-blur-xs text-white text-xs font-bold lowercase px-3.5 py-1.5">
+            {product.weight}
+          </span>
+
+          <!-- Speciality Badges Flanking Both Sides of Jar (Desktop / Tablet) -->
+          <div class="hidden sm:flex flex-col gap-2.5 absolute left-5 top-1/2 -translate-y-1/2 z-30 max-w-[155px]">
+            {product.specialities.slice(0, 2).map((spec) => (
+              <div class="flex items-center gap-2 rounded-full bg-black/22 backdrop-blur-md border border-white/20 pl-1.5 pr-3 py-1.5 text-white shadow-sm">
+                <span class="w-7 h-7 rounded-full bg-white text-ink shrink-0 grid place-items-center" aria-hidden="true">
+                  {spec.icon === 'aroma' && (
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 7c-2 2-2 6 0 8M16 7c2 2 2 6 0 8"/></svg>
+                  )}
+                  {spec.icon === 'moon' && (
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                  )}
+                  {spec.icon === 'bowl' && (
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a8 8 0 0 1-16 0Z"/><path d="M8 21h8"/></svg>
+                  )}
+                  {spec.icon === 'flame' && (
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                  )}
+                  {spec.icon === 'shield' && (
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                  )}
+                  {spec.icon === 'pan' && (
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="12" r="7"/><path d="m15 17 5 5"/></svg>
+                  )}
+                  {spec.icon === 'spark' && (
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+                  )}
+                  {spec.icon === 'cup' && (
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg>
+                  )}
+                  {spec.icon === 'leaf' && (
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/></svg>
+                  )}
+                </span>
+                <span class="text-[11px] font-bold lowercase leading-tight">{spec.label}</span>
+              </div>
+            ))}
+          </div>
+
+          <div class="hidden sm:flex flex-col gap-2.5 absolute right-5 top-1/2 -translate-y-1/2 z-30 max-w-[155px]">
+            {product.specialities.slice(2).map((spec) => (
+              <div class="flex items-center gap-2 rounded-full bg-black/22 backdrop-blur-md border border-white/20 pl-1.5 pr-3 py-1.5 text-white shadow-sm">
+                <span class="w-7 h-7 rounded-full bg-white text-ink shrink-0 grid place-items-center" aria-hidden="true">
+                  {spec.icon === 'bowl' && (
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a8 8 0 0 1-16 0Z"/><path d="M8 21h8"/></svg>
+                  )}
+                  {spec.icon === 'pan' && (
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="12" r="7"/><path d="m15 17 5 5"/></svg>
+                  )}
+                  {spec.icon === 'leaf' && (
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/></svg>
+                  )}
+                </span>
+                <span class="text-[11px] font-bold lowercase leading-tight">{spec.label}</span>
+              </div>
+            ))}
+            <div class="flex items-center gap-2 rounded-full bg-black/22 backdrop-blur-md border border-white/20 pl-1.5 pr-3 py-1.5 text-white shadow-sm">
+              <span class="w-7 h-7 rounded-full bg-white text-ink shrink-0 grid place-items-center" aria-hidden="true">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              </span>
+              <span class="text-[11px] font-bold lowercase leading-tight">100% pure</span>
+            </div>
+          </div>
+
+          <!-- Spice Cutouts Hugging the Jar Tightly -->
+          <div class="relative flex items-center justify-center h-[82%]">
+            <img
+              src={product.accentImage}
+              alt=""
+              aria-hidden="true"
+              width="120"
+              height="95"
+              class="pointer-events-none select-none absolute -bottom-2 -left-14 sm:-left-16 w-24 sm:w-28 h-auto drop-shadow-[0_18px_22px_rgba(0,0,0,0.38)] animate-float-slow -rotate-12 z-30"
+              style="animation-delay: 0.6s;"
+            />
+            <img
+              src={product.accentImage}
+              alt=""
+              aria-hidden="true"
+              width="96"
+              height="76"
+              class="pointer-events-none select-none absolute top-10 -right-11 sm:-right-14 w-20 sm:w-24 h-auto drop-shadow-[0_18px_22px_rgba(0,0,0,0.35)] animate-float-slow rotate-18 z-10 opacity-95"
+              style="animation-delay: 1.9s;"
+            />
+            <img
+              src={product.accentImage}
+              alt=""
+              aria-hidden="true"
+              width="72"
+              height="57"
+              class="pointer-events-none select-none absolute top-4 -left-10 sm:-left-12 w-14 sm:w-16 h-auto blur-[1.5px] -scale-x-100 drop-shadow-md animate-float-slow-rev -rotate-24 z-10 opacity-75"
+              style="animation-delay: 1.1s;"
+            />
+
+            <img
+              src={product.image}
+              alt={`${product.name} – ${product.weight} jar from My Grandpa's Garden`}
+              width="230"
+              height="594"
+              class="relative z-20 h-full w-auto object-contain drop-shadow-[0_28px_38px_rgba(0,0,0,0.35)] animate-float-slow transition-transform duration-500 ease-out group-hover:scale-105 group-hover:-rotate-2"
+            />
+          </div>
+        </div>
+
+        <!-- Product Info & Pack Selector -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="inline-block rounded-full bg-green text-white text-xs font-bold lowercase px-3.5 py-1">
+                {product.benefitTag}
+              </span>
+              <span class="inline-flex items-center gap-1 text-xs font-bold text-ink">
+                <span class="text-gold">★★★★★</span>
+                <span>{product.ratingCount}</span>
+              </span>
+            </div>
+
+            <h1 class="noka-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-ink">
+              {product.name}
+            </h1>
+          </div>
+
+          <div class="flex items-baseline gap-3">
+            <span id="gg-pdp-price" class="font-head text-2xl sm:text-3xl font-extrabold text-forest">
+              ₹{product.price}
+            </span>
+            <del id="gg-pdp-orig" class="text-base text-muted">₹{product.originalPrice}</del>
+            <span class="rounded-full bg-cream border border-sand px-3 py-0.5 text-xs font-bold lowercase text-forest">
+              100% pure malabar
+            </span>
+          </div>
+
+          <p class="text-muted text-sm leading-relaxed">{product.shortDescription}</p>
+
+          <!-- Interactive Pack Size Selector -->
+          <div class="space-y-2">
+            <p class="text-xs font-bold uppercase tracking-widest text-muted">Choose Pack</p>
+            <div class="grid grid-cols-3 gap-2.5">
+              <button
+                type="button"
+                data-pack-btn
+                data-pack-qty="1"
+                data-pack-price={product.price}
+                data-pack-orig={product.originalPrice}
+                data-pack-label="55g Jar"
+                class="rounded-2xl border-2 border-green bg-cream/70 p-2.5 text-left transition-all cursor-pointer"
+              >
+                <span class="block font-head text-sm font-extrabold lowercase text-forest">1 jar</span>
+                <span class="block text-xs text-muted">₹{product.price}</span>
+              </button>
+              <button
+                type="button"
+                data-pack-btn
+                data-pack-qty="2"
+                data-pack-price={twoPackPrice}
+                data-pack-orig={product.price * 2}
+                data-pack-label="2 × 55g Jars"
+                class="rounded-2xl border-2 border-line bg-white hover:border-forest/30 p-2.5 text-left transition-all cursor-pointer"
+              >
+                <span class="block font-head text-sm font-extrabold lowercase text-forest">2 jars</span>
+                <span class="block text-xs text-muted">₹{twoPackPrice}</span>
+              </button>
+              <button
+                type="button"
+                data-pack-btn
+                data-pack-qty="3"
+                data-pack-price={threePackPrice}
+                data-pack-orig={product.price * 3}
+                data-pack-label="3 × 55g Jars"
+                class="rounded-2xl border-2 border-line bg-white hover:border-forest/30 p-2.5 text-left transition-all cursor-pointer"
+              >
+                <span class="block font-head text-sm font-extrabold lowercase text-forest">3 jars</span>
+                <span class="block text-xs text-muted">₹{threePackPrice}</span>
+              </button>
+            </div>
+          </div>
+
+          <ul class="space-y-1.5 py-3 border-y border-line">
+            {product.highlights.map((item) => (
+              <li class="flex items-start gap-2.5 text-sm text-ink">
+                <span class="w-5 h-5 rounded-full bg-green/15 text-green grid place-items-center text-xs font-bold shrink-0 mt-0.5">✓</span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+
+          <!-- Mobile-only Compact Speciality Pills -->
+          <div class="grid grid-cols-3 gap-2 sm:hidden">
+            {product.specialities.map((spec) => (
+              <div class="rounded-xl bg-cream/70 border border-sand px-2.5 py-2 text-center">
+                <span class="text-[11px] font-bold lowercase text-forest leading-tight block">{spec.label}</span>
+              </div>
+            ))}
+          </div>
+
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button
+              id="gg-pdp-add"
+              type="button"
+              data-add-to-cart
+              data-product-id={product.id}
+              data-product-name={product.name}
+              data-product-price={product.price}
+              data-product-image={product.image}
+              data-product-weight={product.weight}
+              data-product-bg={product.cardBg}
+              class="flex-1 sm:flex-none inline-flex items-center justify-center rounded-full bg-green hover:bg-green-hover text-white font-extrabold text-sm lowercase px-9 py-4 shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+            >
+              add to cart — ₹{product.price}
+            </button>
+            <a
+              href={`https://wa.me/919995655165?text=${encodeURIComponent(`Hi Grandpa's Garden! I'd like to order ${product.name}.`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center rounded-full border-2 border-forest/20 bg-cream hover:bg-sand text-forest font-bold text-sm lowercase px-6 py-4 transition-colors"
+            >
+              order via whatsapp
+            </a>
+          </div>
+
+          {product.tags.length > 0 && (
+            <div class="pt-3 flex flex-wrap items-center gap-2 text-xs">
+              <span class="text-muted font-semibold lowercase">tags:</span>
+              {product.tags.map((tag) => (
+                <a
+                  href={`/product-tag/${tag}/`}
+                  class="rounded-full bg-cream border border-sand px-3 py-1 text-forest lowercase hover:bg-sand transition-colors"
+                >
+                  {TAG_LABELS[tag] ?? tag}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <IconStripSection />
+  <BenefitsSplitSection />
+  <QualityFreeFromSection />
+
+  {related.length > 0 && (
+    <section class="py-14 sm:py-16 bg-cream/55 border-t border-sand" data-reveal>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="text-center space-y-2">
+          <span class="inline-block rounded-full bg-green text-white text-xs font-bold lowercase px-4 py-1">
+            pair it with
+          </span>
+          <h2 class="noka-display text-3xl sm:text-4xl font-extrabold text-ink">
+            more from malabar
+          </h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-7 max-w-4xl mx-auto">
+          {related.map((item) => (
+            <ProductCard product={item} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <FaqSection />
+</BaseLayout>
+
+<script>
+  const packBtns = document.querySelectorAll('[data-pack-btn]');
+  const priceEl = document.getElementById('gg-pdp-price');
+  const origEl = document.getElementById('gg-pdp-orig');
+  const addBtn = document.getElementById('gg-pdp-add') as HTMLElement | null;
+
+  const baseId = addBtn?.dataset.productId || '';
+  packBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const qty = btn.getAttribute('data-pack-qty') || '1';
+      const price = btn.getAttribute('data-pack-price') || '';
+      const orig = btn.getAttribute('data-pack-orig') || '';
+
+      packBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('border-green', active);
+        b.classList.toggle('bg-cream/70', active);
+        b.classList.toggle('border-line', !active);
+        b.classList.toggle('bg-white', !active);
+      });
+
+      if (priceEl) priceEl.textContent = `₹${price}`;
+      if (origEl) origEl.textContent = `₹${orig}`;
+      if (addBtn) {
+        addBtn.dataset.productId = baseId;
+        addBtn.dataset.productQty = qty;
+        addBtn.dataset.productPrice = String(Number(price) / Number(qty));
+        addBtn.dataset.productWeight = '55g Jar';
+        addBtn.textContent = `add to cart — ₹${price}`;
+      }
+    });
+  });
+</script>

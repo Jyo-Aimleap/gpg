@@ -1,0 +1,1101 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PRODUCTS } from '../data/products';
+import { PAGE_SEO } from '../data/seo';
+
+const slugMap = Object.fromEntries(PRODUCTS.map((p) => [p.id, p.slug]));
+const productMeta = PRODUCTS.map((p) => ({
+  id: p.id,
+  slug: p.slug,
+  name: p.name,
+  price: p.price,
+  image: p.image,
+  weight: p.weight,
+  cardBg: p.cardBg,
+}));
+---
+
+<BaseLayout seo={PAGE_SEO.checkout}>
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 pb-28 lg:pb-14 space-y-8">
+    <!-- High-Intent Header & Progress Indicator -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div class="space-y-1.5">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-green/10 border border-green/25 text-green text-xs font-bold lowercase px-3.5 py-1">
+          no account required · 60-second checkout
+        </span>
+        <h1 class="noka-display text-4xl sm:text-5xl font-extrabold text-ink">fast checkout</h1>
+      </div>
+
+      <ol class="flex items-center gap-2 text-xs font-semibold lowercase text-muted" aria-label="Checkout progress">
+        <li class="inline-flex items-center gap-1.5 rounded-full bg-cream px-3 py-1.5 text-forest">
+          <span class="w-4 h-4 rounded-full bg-green text-white grid place-items-center text-[10px]">✓</span>
+          <span>cart</span>
+        </li>
+        <span aria-hidden="true">›</span>
+        <li class="inline-flex items-center gap-1.5 rounded-full bg-forest text-white px-3 py-1.5">
+          <span>2. delivery</span>
+        </li>
+        <span aria-hidden="true">›</span>
+        <li class="inline-flex items-center gap-1.5 rounded-full bg-cream/60 px-3 py-1.5">
+          <span>3. confirmed</span>
+        </li>
+      </ol>
+    </div>
+
+    <!-- Empty Cart State -->
+    <div id="checkout-empty" class="hidden rounded-3xl border border-line bg-cream/50 p-6 sm:p-10 space-y-8">
+      <div class="text-center space-y-3">
+        <p class="noka-display text-2xl sm:text-3xl font-extrabold text-ink">your cart is empty</p>
+        <p class="text-sm text-muted lowercase">add some hand-milled malabar spices below or browse the full shop.</p>
+        <div class="pt-1">
+          <a
+            href="/shop/"
+            class="inline-flex items-center justify-center rounded-full border border-forest/25 bg-white hover:bg-sand/60 text-forest font-bold text-xs sm:text-sm lowercase px-6 py-2.5 transition-colors"
+          >
+            browse all spices →
+          </a>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <p class="text-xs font-bold uppercase tracking-widest text-muted text-center">
+          start with our malabar bestsellers
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {PRODUCTS.map((product) => (
+            <div class="rounded-2xl border border-line bg-white p-4 flex flex-col justify-between gap-3 shadow-2xs">
+              <a href={`/product/${product.slug}/`} class="group flex items-center gap-3.5">
+                <div
+                  class="w-16 h-16 rounded-xl shrink-0 flex items-center justify-center overflow-hidden p-1.5"
+                  style={`background-color: ${product.cardBg};`}
+                >
+                  <img
+                    src={product.image}
+                    alt={product.name}
+                    width="64"
+                    height="64"
+                    loading="lazy"
+                    class="max-h-full max-w-full w-auto h-full object-contain transition-transform group-hover:scale-105"
+                  />
+                </div>
+                <div class="min-w-0 space-y-0.5">
+                  <p class="font-head text-sm font-bold lowercase text-ink truncate group-hover:text-green transition-colors">
+                    {product.name}
+                  </p>
+                  <p class="text-[11px] text-muted lowercase">{product.weight} · {product.benefitTag}</p>
+                  <p class="text-sm font-extrabold text-forest">
+                    ₹{product.price}
+                    <span class="ml-1.5 text-xs font-medium text-muted line-through">₹{product.originalPrice}</span>
+                  </p>
+                </div>
+              </a>
+              <button
+                type="button"
+                data-empty-add-id={product.id}
+                class="w-full rounded-full bg-green hover:bg-green-hover text-white font-bold text-xs lowercase py-2.5 transition-colors cursor-pointer"
+              >
+                + add to checkout
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Confirmation State -->
+    <div id="checkout-success" class="hidden rounded-3xl border border-green/30 bg-cream/60 p-8 sm:p-12 text-center space-y-4">
+      <div class="w-14 h-14 rounded-full bg-green text-white mx-auto grid place-items-center text-2xl font-bold shadow-md">✓</div>
+      <h2 class="noka-display text-3xl sm:text-4xl font-extrabold text-ink">order confirmed!</h2>
+      <p id="checkout-order-meta" class="text-sm text-muted"></p>
+      <div class="pt-3 flex flex-wrap justify-center gap-3">
+        <a
+          href="/shop/"
+          class="inline-flex items-center justify-center rounded-full bg-green hover:bg-green-hover text-white font-bold text-sm lowercase px-7 py-3.5 transition-colors"
+        >
+          continue shopping
+        </a>
+        <a
+          href="/my-account/"
+          class="inline-flex items-center justify-center rounded-full border border-forest/25 bg-white hover:bg-sand/50 text-forest font-bold text-sm lowercase px-7 py-3.5 transition-colors"
+        >
+          view account
+        </a>
+      </div>
+    </div>
+
+    <!-- Main Checkout Grid -->
+    <div id="checkout-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <form id="checkout-form" class="lg:col-span-7 space-y-6 rounded-3xl border border-line bg-white p-6 sm:p-8 shadow-sm">
+        <div id="checkout-error" class="hidden rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"></div>
+
+        <!-- 1. Contact Details (captured first for fastest autofill) -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-head text-lg font-extrabold lowercase text-forest">1. contact details</h2>
+            <span id="checkout-prefill-badge" class="hidden rounded-full bg-green/10 px-2.5 py-0.5 text-[11px] font-semibold lowercase text-green">
+              auto-filled
+            </span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="checkout-email" class="block text-xs font-semibold lowercase text-forest mb-1">email</label>
+              <input
+                id="checkout-email"
+                type="email"
+                required
+                autocomplete="email"
+                placeholder="you@example.com"
+                class="w-full rounded-xl border border-line bg-white px-4 py-3 text-sm focus:border-green focus:outline-none transition-colors"
+              />
+            </div>
+            <div>
+              <label for="checkout-phone" class="block text-xs font-semibold lowercase text-forest mb-1">phone / whatsapp</label>
+              <input
+                id="checkout-phone"
+                type="tel"
+                required
+                autocomplete="tel"
+                placeholder="+91 98765 43210"
+                class="w-full rounded-xl border border-line bg-white px-4 py-3 text-sm focus:border-green focus:outline-none transition-colors"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Delivery Country & Address -->
+        <div class="space-y-3 pt-4 border-t border-line">
+          <h2 class="font-head text-lg font-extrabold lowercase text-forest">2. delivery address</h2>
+          <div>
+            <label for="checkout-country" class="block text-xs font-semibold lowercase text-forest mb-1">country &amp; currency</label>
+            <select
+              id="checkout-country"
+              required
+              autocomplete="country"
+              class="w-full rounded-xl border border-line bg-white px-4 py-3 text-sm focus:border-green focus:outline-none transition-colors"
+            >
+              <option value="in">India (INR)</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="checkout-first-name" class="block text-xs font-semibold lowercase text-forest mb-1">first name</label>
+              <input
+                id="checkout-first-name"
+                type="text"
+                required
+                autocomplete="given-name"
+                placeholder="First name"
+                class="w-full rounded-xl border border-line bg-white px-4 py-3 text-sm focus:border-green focus:outline-none transition-colors"
+              />
+            </div>
+            <div>
+              <label for="checkout-last-name" class="block text-xs font-semibold lowercase text-forest mb-1">last name</label>
+              <input
+                id="checkout-last-name"
+                type="text"
+                required
+                autocomplete="family-name"
+                placeholder="Last name"
+                class="w-full rounded-xl border border-line bg-white px-4 py-3 text-sm focus:border-green focus:outline-none transition-colors"
+              />
+            </div>
+          </div>
+          <div>
+            <label for="checkout-address" class="block text-xs font-semibold lowercase text-forest mb-1">street address</label>
+            <input
+              id="checkout-address"
+              type="text"
+              required
+              autocomplete="street-address"
+              placeholder="House / Flat, Street, Area"
+              class="w-full rounded-xl border border-line bg-white px-4 py-3 text-sm focus:border-green focus:outline-none transition-colors"
+            />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="checkout-city" class="block text-xs font-semibold lowercase text-forest mb-1">city</label>
+              <input
+                id="checkout-city"
+                type="text"
+                required
+                autocomplete="address-level2"
+                placeholder="City"
+                class="w-full rounded-xl border border-line bg-white px-4 py-3 text-sm focus:border-green focus:outline-none transition-colors"
+              />
+            </div>
+            <div>
+              <label for="checkout-postal" class="block text-xs font-semibold lowercase text-forest mb-1">postal / pin code</label>
+              <input
+                id="checkout-postal"
+                type="text"
+                required
+                autocomplete="postal-code"
+                placeholder="673001"
+                class="w-full rounded-xl border border-line bg-white px-4 py-3 text-sm focus:border-green focus:outline-none transition-colors"
+              />
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2.5 pt-1 text-xs text-muted cursor-pointer select-none">
+            <input id="checkout-save-details" type="checkbox" checked class="accent-green rounded" />
+            <span class="lowercase">save my delivery details on this device for faster checkout next time</span>
+          </label>
+        </div>
+
+        <!-- 3. Shipping Method -->
+        <div class="space-y-3 pt-4 border-t border-line">
+          <h2 class="font-head text-lg font-extrabold lowercase text-forest">3. shipping method</h2>
+          <div id="checkout-shipping-options" class="space-y-2 text-sm text-muted">
+            Loading shipping options...
+          </div>
+        </div>
+
+        <!-- 4. Payment -->
+        <div class="space-y-2.5 pt-4 border-t border-line">
+          <h2 class="font-head text-lg font-extrabold lowercase text-forest">4. payment</h2>
+          <label class="flex items-center justify-between gap-3 rounded-2xl border border-green/40 bg-cream/60 px-4 py-3.5 text-sm font-semibold text-forest">
+            <span class="flex items-center gap-3">
+              <input type="radio" name="payment_provider" value="pp_system_default" checked class="accent-green" />
+              <span class="lowercase">pay on confirmation / cash on delivery</span>
+            </span>
+            <span class="rounded-full bg-green/10 px-2.5 py-0.5 text-[11px] font-bold lowercase text-green">zero risk</span>
+          </label>
+        </div>
+
+        <div class="space-y-3 pt-2">
+          <button
+            id="checkout-submit"
+            type="submit"
+            class="w-full rounded-full bg-green hover:bg-green-hover disabled:opacity-60 text-white font-extrabold text-sm sm:text-base lowercase py-4 shadow-md transition-all hover:-translate-y-0.5 cursor-pointer"
+          >
+            complete order →
+          </button>
+
+          <!-- Subtle Trust Badges Strip -->
+          <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[11px] font-medium lowercase text-muted">
+            <span class="inline-flex items-center gap-1">✓ 100% pure malabar</span>
+            <span class="inline-flex items-center gap-1">✓ dispatched in 24h</span>
+            <span class="inline-flex items-center gap-1">✓ easy support</span>
+          </div>
+        </div>
+      </form>
+
+      <!-- Sticky Order Summary Sidebar -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+        <div class="rounded-3xl border border-line bg-cream/40 p-6 sm:p-7 space-y-5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-head text-lg font-extrabold lowercase text-forest">order summary</h2>
+            <a href="/shop/" class="text-xs font-semibold lowercase text-green hover:underline">+ add more</a>
+          </div>
+
+          <!-- Spice Rack Upsell -->
+          <div id="checkout-threshold-box" class="hidden rounded-2xl bg-white border border-line p-3.5 space-y-2">
+            <div id="checkout-quick-add" class="space-y-1.5"></div>
+          </div>
+
+          <ul id="checkout-items" class="space-y-3"></ul>
+
+          <div class="border-t border-line pt-4 space-y-2 text-sm">
+            <div class="flex justify-between text-muted">
+              <span class="lowercase">subtotal</span>
+              <span id="checkout-subtotal" class="font-semibold text-forest">-</span>
+            </div>
+            <div class="flex justify-between text-muted">
+              <span class="lowercase">shipping</span>
+              <span id="checkout-shipping-cost" class="font-semibold text-forest">-</span>
+            </div>
+            <div class="flex justify-between text-base font-extrabold text-forest pt-2.5 border-t border-line">
+              <span class="lowercase">total</span>
+              <span id="checkout-total">-</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Mobile Sticky Bottom Checkout Bar -->
+  <div
+    id="checkout-mobile-bar"
+    class="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-line bg-white/95 backdrop-blur-md px-4 py-3 shadow-[0_-8px_24px_rgba(0,0,0,0.08)]"
+  >
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+      <div>
+        <span class="block text-[11px] font-medium lowercase text-muted">total</span>
+        <span id="checkout-mobile-total" class="font-head text-base font-extrabold text-forest">-</span>
+      </div>
+      <button
+        id="checkout-mobile-submit"
+        type="button"
+        class="flex-1 max-w-xs rounded-full bg-green hover:bg-green-hover text-white font-extrabold text-sm lowercase py-3 px-6 shadow-sm transition-colors cursor-pointer"
+      >
+        complete order →
+      </button>
+    </div>
+  </div>
+</BaseLayout>
+
+<script define:vars={{ slugMap, productMeta }}>
+  window.__GG_SLUG_MAP__ = slugMap;
+  window.__GG_PRODUCT_META__ = productMeta;
+</script>
+
+<script>
+  import { medusa } from '../lib/medusa';
+
+  interface LocalCartItem {
+    id: string;
+    name: string;
+    price: number;
+    image: string;
+    weight: string;
+    qty: number;
+  }
+
+  interface ProductMetaItem {
+    id: string;
+    slug: string;
+    name: string;
+    price: number;
+    image: string;
+    weight: string;
+    cardBg: string;
+  }
+
+  const STORAGE_KEY = 'gg_cart_v1';
+  const SAVED_DETAILS_KEY = 'gg_checkout_saved_v1';
+  const TOKEN_KEY = 'medusa_auth_token';
+  const LAST_EMAIL_KEY = 'gg_last_sign_in_email';
+
+  const slugMap: Record<string, string> = (window as any).__GG_SLUG_MAP__ || {};
+  const productMeta: ProductMetaItem[] = (window as any).__GG_PRODUCT_META__ || [];
+
+  const emptyEl = document.getElementById('checkout-empty');
+  const gridEl = document.getElementById('checkout-grid');
+  const successEl = document.getElementById('checkout-success');
+  const mobileBarEl = document.getElementById('checkout-mobile-bar');
+  const orderMetaEl = document.getElementById('checkout-order-meta');
+  const errorEl = document.getElementById('checkout-error');
+  const prefillBadgeEl = document.getElementById('checkout-prefill-badge');
+
+  const countrySelect = document.getElementById('checkout-country') as HTMLSelectElement | null;
+  const emailEl = document.getElementById('checkout-email') as HTMLInputElement | null;
+  const phoneEl = document.getElementById('checkout-phone') as HTMLInputElement | null;
+  const firstNameEl = document.getElementById('checkout-first-name') as HTMLInputElement | null;
+  const lastNameEl = document.getElementById('checkout-last-name') as HTMLInputElement | null;
+  const addressEl = document.getElementById('checkout-address') as HTMLInputElement | null;
+  const cityEl = document.getElementById('checkout-city') as HTMLInputElement | null;
+  const postalEl = document.getElementById('checkout-postal') as HTMLInputElement | null;
+  const saveDetailsEl = document.getElementById('checkout-save-details') as HTMLInputElement | null;
+
+  const itemsEl = document.getElementById('checkout-items');
+  const subtotalEl = document.getElementById('checkout-subtotal');
+  const shippingCostEl = document.getElementById('checkout-shipping-cost');
+  const totalEl = document.getElementById('checkout-total');
+  const mobileTotalEl = document.getElementById('checkout-mobile-total');
+  const thresholdBoxEl = document.getElementById('checkout-threshold-box');
+  const quickAddEl = document.getElementById('checkout-quick-add');
+  const shippingOptionsEl = document.getElementById('checkout-shipping-options');
+
+  const formEl = document.getElementById('checkout-form') as HTMLFormElement | null;
+  const submitBtn = document.getElementById('checkout-submit') as HTMLButtonElement | null;
+  const mobileSubmitBtn = document.getElementById('checkout-mobile-submit') as HTMLButtonElement | null;
+
+  let regions: any[] = [];
+  let activeCart: any = null;
+  let shippingOptions: any[] = [];
+  let selectedShippingOptionId = '';
+
+  function readLocalCart(): LocalCartItem[] {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    } catch {
+      return [];
+    }
+  }
+
+  function writeLocalCart(items: LocalCartItem[]) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    window.dispatchEvent(new Event('storage'));
+  }
+
+  function showError(msg: string) {
+    if (!errorEl) return;
+    errorEl.textContent = msg;
+    errorEl.classList.remove('hidden');
+    errorEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function clearError() {
+    errorEl?.classList.add('hidden');
+  }
+
+  function formatMoney(amount: number, currencyCode: string) {
+    try {
+      return new Intl.NumberFormat('en', {
+        style: 'currency',
+        currency: currencyCode.toUpperCase(),
+        maximumFractionDigits: currencyCode.toLowerCase() === 'inr' ? 0 : 2,
+      }).format(amount);
+    } catch {
+      return `${currencyCode.toUpperCase()} ${amount}`;
+    }
+  }
+
+  function findRegionForCountry(countryCode: string) {
+    return (
+      regions.find((r) =>
+        r.countries?.some((c: any) => c.iso_2?.toLowerCase() === countryCode.toLowerCase())
+      ) || regions[0]
+    );
+  }
+
+  function setIfEmpty(input: HTMLInputElement | null, val?: string | null) {
+    if (input && !input.value && val) {
+      input.value = val;
+      return true;
+    }
+    return false;
+  }
+
+  async function prefillCustomerDetails() {
+    let filled = false;
+
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (token) {
+      try {
+        await medusa.client.setToken(token);
+        const { customer } = await medusa.store.customer.retrieve();
+        if (setIfEmpty(emailEl, customer.email)) filled = true;
+        if (setIfEmpty(firstNameEl, customer.first_name)) filled = true;
+        if (setIfEmpty(lastNameEl, customer.last_name)) filled = true;
+        if (setIfEmpty(phoneEl, customer.phone)) filled = true;
+
+        const addr = customer.addresses?.[0];
+        if (addr) {
+          if (setIfEmpty(addressEl, addr.address_1)) filled = true;
+          if (setIfEmpty(cityEl, addr.city)) filled = true;
+          if (setIfEmpty(postalEl, addr.postal_code)) filled = true;
+          if (setIfEmpty(phoneEl, addr.phone)) filled = true;
+        }
+      } catch {
+        // Ignore expired/invalid customer token during guest checkout
+      }
+    }
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(SAVED_DETAILS_KEY) || '{}');
+      if (setIfEmpty(emailEl, saved.email)) filled = true;
+      if (setIfEmpty(phoneEl, saved.phone)) filled = true;
+      if (setIfEmpty(firstNameEl, saved.firstName)) filled = true;
+      if (setIfEmpty(lastNameEl, saved.lastName)) filled = true;
+      if (setIfEmpty(addressEl, saved.address1)) filled = true;
+      if (setIfEmpty(cityEl, saved.city)) filled = true;
+      if (setIfEmpty(postalEl, saved.postalCode)) filled = true;
+    } catch {
+      // Ignore malformed saved details
+    }
+
+    const lastEmail = localStorage.getItem(LAST_EMAIL_KEY);
+    if (setIfEmpty(emailEl, lastEmail)) filled = true;
+
+    if (filled) {
+      prefillBadgeEl?.classList.remove('hidden');
+    }
+  }
+
+  function updateQuickAddUI() {
+    if (!thresholdBoxEl || !quickAddEl) return;
+
+    const localCart = readLocalCart();
+    const inCartIds = new Set(localCart.map((i) => i.id.replace(/-pack-\d+$/, '')));
+    const missingProducts = productMeta.filter((p) => !inCartIds.has(p.id));
+
+    if (missingProducts.length === 0) {
+      thresholdBoxEl.classList.add('hidden');
+      quickAddEl.innerHTML = '';
+      return;
+    }
+
+    thresholdBoxEl.classList.remove('hidden');
+    quickAddEl.innerHTML = `
+      <p class="text-[11px] font-bold lowercase text-muted">complete your spice rack</p>
+      <div class="space-y-1.5">
+        ${missingProducts
+          .map(
+            (item) => `
+          <button
+            type="button"
+            data-quick-add-id="${item.id}"
+            class="w-full flex items-center justify-between gap-2 rounded-xl bg-cream hover:bg-sand/70 px-3 py-2 text-xs font-semibold text-forest transition-colors cursor-pointer"
+          >
+            <span class="flex items-center gap-2 truncate">
+              <img src="${item.image}" alt="" class="w-6 h-6 object-contain shrink-0" />
+              <span class="truncate lowercase">+ add ${item.name} (${item.weight})</span>
+            </span>
+            <span class="shrink-0 font-bold text-green">+ ${formatMoney(item.price, 'inr')}</span>
+          </button>`
+          )
+          .join('')}
+      </div>
+    `;
+
+    quickAddEl.querySelectorAll<HTMLButtonElement>('[data-quick-add-id]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.quickAddId;
+        const suggestion = productMeta.find((p) => p.id === id);
+        if (!suggestion) return;
+        btn.disabled = true;
+
+        const cartNow = readLocalCart();
+        const existing = cartNow.find((i) => i.id === suggestion.id);
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          cartNow.push({
+            id: suggestion.id,
+            name: suggestion.name,
+            price: suggestion.price,
+            image: suggestion.image,
+            weight: suggestion.weight,
+            qty: 1,
+          });
+        }
+        writeLocalCart(cartNow);
+        renderLocalSummary();
+        await syncMedusaCart(countrySelect?.value || 'in');
+      });
+    });
+  }
+
+  function bindQtyButtons() {
+    if (!itemsEl) return;
+    itemsEl.querySelectorAll<HTMLButtonElement>('[data-qty-id]').forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.qtyId;
+        const delta = Number(btn.dataset.qtyDelta || 0);
+        if (!id || !delta) return;
+
+        let cartNow = readLocalCart();
+        let idx = cartNow.findIndex((i) => i.id === id);
+
+        // Normalize pack entries (e.g. "108-pack-2") into base product qty if needed
+        if (idx === -1) {
+          const baseId = id.replace(/-pack-\d+$/, '');
+          const meta = productMeta.find((p) => p.id === baseId);
+          let totalQty = 0;
+          const remaining: LocalCartItem[] = [];
+          for (const item of cartNow) {
+            const m = item.id.match(/^(.+)-pack-(\d+)$/);
+            const itemBase = m ? m[1] : item.id;
+            const mult = m ? Number(m[2]) : 1;
+            if (itemBase === baseId) {
+              totalQty += item.qty * mult;
+            } else {
+              remaining.push(item);
+            }
+          }
+          if (totalQty > 0 && meta) {
+            cartNow = remaining;
+            cartNow.push({
+              id: meta.id,
+              name: meta.name,
+              price: meta.price,
+              image: meta.image,
+              weight: meta.weight,
+              qty: totalQty,
+            });
+            idx = cartNow.length - 1;
+          }
+        }
+
+        if (idx !== -1) {
+          cartNow[idx].qty += delta;
+          if (cartNow[idx].qty <= 0) {
+            cartNow.splice(idx, 1);
+          }
+          writeLocalCart(cartNow);
+          renderLocalSummary();
+          await syncMedusaCart(countrySelect?.value || 'in');
+        }
+      });
+    });
+  }
+
+  function renderSummaryItems(
+    summaryItems: Array<{
+      title: string;
+      thumb: string;
+      weight: string;
+      localId: string;
+      quantity: number;
+      lineTotal: number;
+    }>,
+    currency: string
+  ) {
+    if (!itemsEl) return;
+    const existingKeys = Array.from(itemsEl.children)
+      .map((li) => (li as HTMLElement).dataset.summaryKey)
+      .join('|');
+    const nextKeys = summaryItems.map((i) => i.localId || i.title).join('|');
+
+    if (existingKeys === nextKeys && existingKeys !== '') {
+      summaryItems.forEach((item) => {
+        const key = item.localId || item.title;
+        const li = itemsEl.querySelector(`[data-summary-key="${CSS.escape(key)}"]`);
+        const qtyEl = li?.querySelector('[data-summary-qty]');
+        const totalEl = li?.querySelector('[data-summary-total]');
+        if (qtyEl) qtyEl.textContent = String(item.quantity);
+        if (totalEl) totalEl.textContent = formatMoney(item.lineTotal, currency);
+      });
+      return;
+    }
+
+    itemsEl.innerHTML = summaryItems
+      .map(
+        (item) => `
+        <li data-summary-key="${item.localId || item.title}" class="flex items-center justify-between gap-3 text-sm">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-12 h-12 rounded-2xl bg-white border border-line p-1.5 shrink-0 overflow-hidden flex items-center justify-center">
+              <img src="${item.thumb}" alt="${item.title}" class="max-h-full max-w-full w-auto h-full object-contain" />
+            </div>
+            <div class="min-w-0 space-y-1">
+              <p class="font-semibold text-forest truncate">${item.title}</p>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-muted">${item.weight}</span>
+                ${
+                  item.localId
+                    ? `<div class="inline-flex items-center rounded-full border border-line bg-white px-1 py-0.5 text-xs font-bold text-forest">
+                        <button type="button" data-qty-id="${item.localId}" data-qty-delta="-1" aria-label="Decrease quantity" class="w-5 h-5 rounded-full hover:bg-cream grid place-items-center cursor-pointer disabled:opacity-40">−</button>
+                        <span data-summary-qty class="px-1.5 min-w-[1.25rem] text-center">${item.quantity}</span>
+                        <button type="button" data-qty-id="${item.localId}" data-qty-delta="1" aria-label="Increase quantity" class="w-5 h-5 rounded-full hover:bg-cream grid place-items-center cursor-pointer disabled:opacity-40">+</button>
+                      </div>`
+                    : `<span class="text-xs text-muted">× ${item.quantity}</span>`
+                }
+              </div>
+            </div>
+          </div>
+          <span data-summary-total class="font-semibold text-forest shrink-0">${formatMoney(item.lineTotal, currency)}</span>
+        </li>`
+      )
+      .join('');
+
+    bindQtyButtons();
+  }
+
+  function renderLocalSummary() {
+    const localCart = readLocalCart();
+    if (localCart.length === 0) return;
+
+    const summaryItems = localCart.map((item) => {
+      const baseId = item.id.replace(/-pack-\d+$/, '');
+      const matchedMeta = productMeta.find((p) => p.id === baseId || p.id === item.id);
+      return {
+        title: item.name,
+        thumb: item.image || matchedMeta?.image || '/images/jars/nutmeg.webp',
+        weight: item.weight || matchedMeta?.weight || '55g Jar',
+        localId: item.id,
+        quantity: item.qty,
+        lineTotal: item.price * item.qty,
+      };
+    });
+
+    renderSummaryItems(summaryItems, 'inr');
+
+    const currency = activeCart?.currency_code || 'inr';
+    const subtotal = summaryItems.reduce((sum, i) => sum + i.lineTotal, 0);
+    const selectedOpt = shippingOptions.find((o) => o.id === selectedShippingOptionId);
+    const shippingAmount = activeCart ? (activeCart.shipping_total || selectedOpt?.amount || 0) : 0;
+    const optimisticTotal = subtotal + shippingAmount;
+    const formattedTotal = formatMoney(optimisticTotal, currency);
+
+    if (subtotalEl) subtotalEl.textContent = formatMoney(subtotal, currency);
+    if (shippingCostEl && !activeCart) shippingCostEl.textContent = 'calculating...';
+    if (totalEl) totalEl.textContent = formattedTotal;
+    if (mobileTotalEl) mobileTotalEl.textContent = formattedTotal;
+
+    updateQuickAddUI();
+  }
+
+  function renderSummary() {
+    if (!activeCart) return;
+    const currency = activeCart.currency_code || 'inr';
+    const localOrder = new Map(readLocalCart().map((i, idx) => [i.id.replace(/-pack-\d+$/, ''), idx]));
+
+    const summaryItems = (activeCart.items || [])
+      .map((item: any) => {
+        const matchedMeta = productMeta.find(
+          (p) =>
+            p.slug === item.product_handle ||
+            item.title?.toLowerCase().includes(p.name.toLowerCase())
+        );
+        return {
+          title: item.title,
+          thumb: item.thumbnail || matchedMeta?.image || '/images/jars/nutmeg.webp',
+          weight: item.variant_title || matchedMeta?.weight || '55g Jar',
+          localId: matchedMeta?.id || '',
+          quantity: item.quantity,
+          lineTotal: item.subtotal ?? item.unit_price * item.quantity,
+        };
+      })
+      .sort((a: any, b: any) => {
+        const ia = localOrder.get(a.localId) ?? Number.MAX_SAFE_INTEGER;
+        const ib = localOrder.get(b.localId) ?? Number.MAX_SAFE_INTEGER;
+        return ia - ib;
+      });
+
+    renderSummaryItems(summaryItems, currency);
+
+    const subtotal = activeCart.item_subtotal ?? activeCart.subtotal ?? 0;
+    const selectedOpt = shippingOptions.find((o) => o.id === selectedShippingOptionId);
+    const shippingAmount = activeCart.shipping_total || selectedOpt?.amount || 0;
+    const total = activeCart.shipping_total ? activeCart.total : subtotal + shippingAmount;
+    const formattedTotal = formatMoney(total, currency);
+
+    if (subtotalEl) subtotalEl.textContent = formatMoney(subtotal, currency);
+    if (shippingCostEl) shippingCostEl.textContent = formatMoney(shippingAmount, currency);
+    if (totalEl) totalEl.textContent = formattedTotal;
+    if (mobileTotalEl) mobileTotalEl.textContent = formattedTotal;
+
+    updateQuickAddUI();
+  }
+
+  const productsByRegion = new Map<string, any[]>();
+  let shippingRegionId = '';
+  let activeSyncPromise: Promise<void> | null = null;
+  let pendingSyncCountry: string | null = null;
+
+  async function syncMedusaCart(countryCode: string): Promise<void> {
+    if (activeSyncPromise) {
+      pendingSyncCountry = countryCode;
+      return activeSyncPromise;
+    }
+
+    activeSyncPromise = (async () => {
+      let nextCountry: string | null = countryCode;
+      while (nextCountry) {
+        const currentCountry = nextCountry;
+        pendingSyncCountry = null;
+        await runMedusaSync(currentCountry);
+        nextCountry = pendingSyncCountry;
+      }
+      renderSummary();
+    })().finally(() => {
+      activeSyncPromise = null;
+    });
+
+    return activeSyncPromise;
+  }
+
+  async function runMedusaSync(countryCode: string) {
+    clearError();
+    const localCart = readLocalCart();
+    if (localCart.length === 0) {
+      gridEl?.classList.add('hidden');
+      mobileBarEl?.classList.add('hidden');
+      emptyEl?.classList.remove('hidden');
+      return;
+    }
+
+    const region = findRegionForCountry(countryCode);
+    if (!region) {
+      showError('No active regions found on the backend.');
+      return;
+    }
+
+    let products: any[] = productsByRegion.get(region.id) || [];
+    if (products.length === 0) {
+      const res = await medusa.store.product.list({
+        region_id: region.id,
+        fields: '+variants.calculated_price',
+      });
+      products = res.products || [];
+      productsByRegion.set(region.id, products);
+    }
+
+    const qtyByVariant = new Map<string, number>();
+    for (const item of localCart) {
+      const packMatch = item.id.match(/^(.+)-pack-(\d+)$/);
+      const baseId = packMatch ? packMatch[1] : item.id;
+      const multiplier = packMatch ? Number(packMatch[2]) : 1;
+      const handle = slugMap[baseId] || baseId;
+      const product = products.find((p: any) => p.handle === handle);
+      const variantId = product?.variants?.[0]?.id;
+      if (variantId) {
+        qtyByVariant.set(variantId, (qtyByVariant.get(variantId) || 0) + item.qty * multiplier);
+      }
+    }
+    const lineItems = Array.from(qtyByVariant.entries()).map(([variant_id, quantity]) => ({
+      variant_id,
+      quantity,
+    }));
+
+    if (lineItems.length === 0) {
+      showError('Could not match cart items to Medusa products. Run backend seed first.');
+      return;
+    }
+
+    if (activeCart && activeCart.region_id === region.id) {
+      const existingByVariant = new Map<string, any>(
+        (activeCart.items || []).map((i: any) => [i.variant_id, i])
+      );
+      for (const li of lineItems) {
+        const existing = existingByVariant.get(li.variant_id);
+        if (!existing) {
+          const { cart: updated } = await medusa.store.cart.createLineItem(activeCart.id, li);
+          activeCart = updated;
+        } else if (existing.quantity !== li.quantity) {
+          const { cart: updated } = await medusa.store.cart.updateLineItem(activeCart.id, existing.id, {
+            quantity: li.quantity,
+          });
+          activeCart = updated;
+        }
+      }
+      for (const existing of activeCart.items || []) {
+        if (!qtyByVariant.has(existing.variant_id)) {
+          const { parent: updated } = await medusa.store.cart.deleteLineItem(activeCart.id, existing.id);
+          if (updated) activeCart = updated;
+        }
+      }
+    } else {
+      const { cart } = await medusa.store.cart.create({
+        region_id: region.id,
+        items: lineItems,
+        shipping_address: {
+          country_code: countryCode,
+        },
+      });
+      activeCart = cart;
+    }
+    const cart = activeCart;
+
+    if (shippingRegionId !== region.id || shippingOptions.length === 0) {
+      const { shipping_options } = await medusa.store.fulfillment.listCartOptions({
+        cart_id: cart.id,
+      });
+      shippingOptions = shipping_options || [];
+      shippingRegionId = region.id;
+      selectedShippingOptionId = shippingOptions[0]?.id || '';
+
+      if (shippingOptionsEl) {
+        if (shippingOptions.length === 0) {
+          shippingOptionsEl.innerHTML = '<p class="text-red-600">No shipping options available for this country.</p>';
+        } else {
+          shippingOptionsEl.innerHTML = shippingOptions
+            .map(
+              (opt: any, idx: number) => `
+              <label class="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white px-4 py-3 cursor-pointer hover:border-green transition-colors">
+                <span class="flex items-center gap-2.5 font-medium text-forest">
+                  <input type="radio" name="shipping_option" value="${opt.id}" ${idx === 0 ? 'checked' : ''} class="accent-green" />
+                  ${opt.name}
+                </span>
+                <span class="font-semibold text-forest">${formatMoney(opt.amount || 0, cart.currency_code)}</span>
+              </label>`
+            )
+            .join('');
+
+          shippingOptionsEl.querySelectorAll('input[name="shipping_option"]').forEach((radio) => {
+            radio.addEventListener('change', (e) => {
+              selectedShippingOptionId = (e.target as HTMLInputElement).value;
+              renderSummary();
+            });
+          });
+        }
+      }
+    }
+  }
+
+  async function initCheckout() {
+    const localCart = readLocalCart();
+    if (localCart.length === 0) {
+      gridEl?.classList.add('hidden');
+      mobileBarEl?.classList.add('hidden');
+      emptyEl?.classList.remove('hidden');
+      return;
+    }
+
+    // Render cart items immediately from localStorage while Medusa syncs in background
+    renderLocalSummary();
+
+    try {
+      const [, res] = await Promise.all([prefillCustomerDetails(), medusa.store.region.list()]);
+      regions = res.regions || [];
+
+      if (countrySelect && regions.length > 0) {
+        const countryOptions: Array<{ code: string; label: string }> = [];
+        regions.forEach((r) => {
+          (r.countries || []).forEach((c: any) => {
+            countryOptions.push({
+              code: c.iso_2,
+              label: `${c.display_name || c.name} (${r.currency_code.toUpperCase()})`,
+            });
+          });
+        });
+        countryOptions.sort((a, b) => (a.code === 'in' ? -1 : b.code === 'in' ? 1 : a.label.localeCompare(b.label)));
+        countrySelect.innerHTML = countryOptions
+          .map((o) => `<option value="${o.code}">${o.label}</option>`)
+          .join('');
+      }
+
+      await syncMedusaCart(countrySelect?.value || 'in');
+    } catch (err: any) {
+      showError(err?.message || 'Unable to connect to the Medusa backend at this time.');
+    }
+  }
+
+  countrySelect?.addEventListener('change', async () => {
+    try {
+      await syncMedusaCart(countrySelect.value);
+    } catch (err: any) {
+      showError(err?.message || 'Failed to update region.');
+    }
+  });
+
+  mobileSubmitBtn?.addEventListener('click', () => {
+    formEl?.requestSubmit();
+  });
+
+  formEl?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!activeCart) return;
+    clearError();
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'placing order...';
+    }
+    if (mobileSubmitBtn) {
+      mobileSubmitBtn.disabled = true;
+      mobileSubmitBtn.textContent = 'placing order...';
+    }
+
+    try {
+      const countryCode = countrySelect?.value || 'in';
+      const email = emailEl?.value.trim() || '';
+      const firstName = firstNameEl?.value.trim() || '';
+      const lastName = lastNameEl?.value.trim() || '';
+      const address1 = addressEl?.value.trim() || '';
+      const city = cityEl?.value.trim() || '';
+      const postalCode = postalEl?.value.trim() || '';
+      const phone = phoneEl?.value.trim() || '';
+
+      if (saveDetailsEl?.checked) {
+        localStorage.setItem(
+          SAVED_DETAILS_KEY,
+          JSON.stringify({ email, firstName, lastName, address1, city, postalCode, phone })
+        );
+      } else {
+        localStorage.removeItem(SAVED_DETAILS_KEY);
+      }
+
+      const address = {
+        first_name: firstName,
+        last_name: lastName,
+        address_1: address1,
+        city,
+        postal_code: postalCode,
+        country_code: countryCode,
+        phone,
+      };
+
+      const { cart: updatedCart } = await medusa.store.cart.update(activeCart.id, {
+        email,
+        shipping_address: address,
+        billing_address: address,
+      });
+      activeCart = updatedCart;
+
+      if (selectedShippingOptionId) {
+        const { cart: withShipping } = await medusa.store.cart.addShippingMethod(
+          activeCart.id,
+          { option_id: selectedShippingOptionId }
+        );
+        activeCart = withShipping;
+      }
+
+      await medusa.store.payment.initiatePaymentSession(activeCart, {
+        provider_id: 'pp_system_default',
+      });
+
+      const completion = await medusa.store.cart.complete(activeCart.id);
+      if (completion.type === 'order') {
+        localStorage.removeItem(STORAGE_KEY);
+        window.dispatchEvent(new Event('storage'));
+        gridEl?.classList.add('hidden');
+        mobileBarEl?.classList.add('hidden');
+        successEl?.classList.remove('hidden');
+        if (orderMetaEl) {
+          orderMetaEl.textContent = `Order #${completion.order.display_id ?? completion.order.id} placed for ${email}.`;
+        }
+      } else {
+        showError(completion.error?.message || 'Could not complete order. Please check your details.');
+      }
+    } catch (err: any) {
+      showError(err?.message || 'Checkout failed. Please try again.');
+    } finally {
+      const label = 'complete order →';
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = label;
+      }
+      if (mobileSubmitBtn) {
+        mobileSubmitBtn.disabled = false;
+        mobileSubmitBtn.textContent = label;
+      }
+    }
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-empty-add-id]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.emptyAddId;
+      const item = productMeta.find((p) => p.id === id);
+      if (!item) return;
+
+      const cartNow = readLocalCart();
+      const existing = cartNow.find((i) => i.id === item.id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cartNow.push({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          image: item.image,
+          weight: item.weight,
+          qty: 1,
+        });
+      }
+      writeLocalCart(cartNow);
+
+      emptyEl?.classList.add('hidden');
+      gridEl?.classList.remove('hidden');
+      mobileBarEl?.classList.remove('hidden');
+
+      if (regions.length === 0) {
+        await initCheckout();
+      } else {
+        renderLocalSummary();
+        await syncMedusaCart(countrySelect?.value || 'in');
+      }
+    });
+  });
+
+  window.addEventListener('gg-cart-changed', async () => {
+    const localCart = readLocalCart();
+    if (localCart.length > 0) {
+      emptyEl?.classList.add('hidden');
+      gridEl?.classList.remove('hidden');
+      mobileBarEl?.classList.remove('hidden');
+    }
+    renderLocalSummary();
+    if (regions.length > 0) {
+      await syncMedusaCart(countrySelect?.value || 'in');
+    } else if (localCart.length > 0) {
+      await initCheckout();
+    }
+  });
+
+  initCheckout();
+</script>

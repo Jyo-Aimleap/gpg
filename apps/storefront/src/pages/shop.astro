@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProductCard from '../components/sections/ProductCard.astro';
+import CatalogFilterBar from '../components/sections/CatalogFilterBar.astro';
+import IconStripSection from '../components/sections/IconStripSection.astro';
+import { PRODUCTS } from '../data/products';
+import { PAGE_SEO } from '../data/seo';
+import { buildCollectionSchema, buildBreadcrumbSchema } from '../lib/seo';
+
+const schemas = [
+  buildCollectionSchema(
+    {
+      name: 'Shop All Spices',
+      description: PAGE_SEO.shop.description,
+      path: '/shop/',
+      products: PRODUCTS,
+    },
+    Astro.site
+  ),
+  buildBreadcrumbSchema(
+    [
+      { name: 'Home', path: '/' },
+      { name: 'Shop', path: '/shop/' },
+    ],
+    Astro.site
+  ),
+];
+---
+
+<BaseLayout seo={PAGE_SEO.shop} schemas={schemas}>
+  <section class="bg-cream/60 border-b border-sand py-6 sm:py-7">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-2">
+      <span class="inline-block rounded-full bg-green text-white text-xs font-bold lowercase px-3.5 py-1">
+        malabar spices · since 1954
+      </span>
+      <h1 class="noka-display text-3xl sm:text-5xl font-extrabold text-ink">
+        shop all spices
+      </h1>
+      <p class="text-muted text-sm sm:text-base max-w-2xl lowercase">
+        hand-milled in small batches from our family farm in kerala. 100% pure, nothing added.
+      </p>
+    </div>
+  </section>
+
+  <section class="pt-5 pb-12 sm:pt-7 sm:pb-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <CatalogFilterBar count={PRODUCTS.length} />
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-7 lg:gap-8" data-reveal>
+        {PRODUCTS.map((product) => (
+          <ProductCard product={product} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <IconStripSection />
+</BaseLayout>

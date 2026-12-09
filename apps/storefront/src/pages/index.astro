@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroSection from '../components/sections/HeroSection.astro';
+import FeaturedProductsSection from '../components/sections/FeaturedProductsSection.astro';
+import IconStripSection from '../components/sections/IconStripSection.astro';
+import BenefitsSplitSection from '../components/sections/BenefitsSplitSection.astro';
+import LifestyleCarouselSection from '../components/sections/LifestyleCarouselSection.astro';
+import TestimonialsSection from '../components/sections/TestimonialsSection.astro';
+import QualityFreeFromSection from '../components/sections/QualityFreeFromSection.astro';
+import PromoCardsSection from '../components/sections/PromoCardsSection.astro';
+import FarmOriginSection from '../components/sections/FarmOriginSection.astro';
+import FaqSection from '../components/sections/FaqSection.astro';
+import ClosingCtaSection from '../components/sections/ClosingCtaSection.astro';
+import { PAGE_SEO } from '../data/seo';
+import { FAQS } from '../data/faqs';
+import { buildOrganizationSchema, buildWebsiteSchema, buildFaqSchema } from '../lib/seo';
+
+const schemas = [
+  buildOrganizationSchema(Astro.site),
+  buildWebsiteSchema(Astro.site),
+  buildFaqSchema(FAQS),
+];
+---
+
+<BaseLayout seo={PAGE_SEO.home} schemas={schemas}>
+  <HeroSection />
+  <FeaturedProductsSection />
+  <IconStripSection />
+  <BenefitsSplitSection />
+  <LifestyleCarouselSection />
+  <TestimonialsSection />
+  <QualityFreeFromSection />
+  <PromoCardsSection />
+  <FarmOriginSection />
+  <FaqSection />
+  <ClosingCtaSection />
+</BaseLayout>

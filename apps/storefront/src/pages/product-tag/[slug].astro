@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductCard from '../../components/sections/ProductCard.astro';
+import CatalogFilterBar from '../../components/sections/CatalogFilterBar.astro';
+import IconStripSection from '../../components/sections/IconStripSection.astro';
+import { PRODUCTS, TAG_LABELS } from '../../data/products';
+import { getTagSeo } from '../../data/seo';
+import { buildCollectionSchema, buildBreadcrumbSchema } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return Object.keys(TAG_LABELS).map((slug) => ({
+    params: { slug },
+  }));
+}
+
+const { slug } = Astro.params;
+const label = TAG_LABELS[slug!] ?? slug!;
+const items = PRODUCTS.filter((p) => p.tags.includes(slug!));
+const seo = getTagSeo(label);
+
+const schemas = [
+  buildCollectionSchema(
+    {
+      name: label,
+      description: seo.description,
+      path: `/product-tag/${slug}/`,
+      products: items,
+    },
+    Astro.site
+  ),
+  buildBreadcrumbSchema(
+    [
+      { name: 'Home', path: '/' },
+      { name: 'Shop', path: '/shop/' },
+      { name: label, path: `/product-tag/${slug}/` },
+    ],
+    Astro.site
+  ),
+];
+---
+
+<BaseLayout seo={seo} schemas={schemas}>
+  <section class="bg-cream/60 border-b border-sand py-6 sm:py-7">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-2">
+      <span class="inline-block rounded-full bg-green text-white text-xs font-bold lowercase px-3.5 py-1">
+        tag
+      </span>
+      <h1 class="noka-display text-3xl sm:text-5xl font-extrabold text-ink">
+        {label}
+      </h1>
+    </div>
+  </section>
+
+  <section class="pt-5 pb-12 sm:pt-7 sm:pb-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <CatalogFilterBar count={items.length} activeTag={slug} />
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-7 lg:gap-8" data-reveal>
+        {items.map((product) => (
+          <ProductCard product={product} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <IconStripSection />
+</BaseLayout>

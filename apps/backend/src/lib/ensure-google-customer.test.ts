@@ -1,0 +1,36 @@
+import assert from "node:assert/strict"
+import test from "node:test"
+import { Modules } from "@medusajs/framework/utils"
+import { ensureGoogleCustomer } from "./ensure-google-customer"
+
+test("links existing registered customer to Google authIdentity", async () => {
+  const updated: unknown[] = []
+  const container = {
+    resolve(token: string) {
+      if (token === Modules.CUSTOMER) {
+        return {
+          listCustomers: async () => [{ id: "cus_123", email: "a@b.com", has_account: true }],
+        }
+      }
+      if (token === Modules.AUTH) {
+        return {
+          updateAuthIdentities: async (arg: unknown) => {
+            updated.push(arg)
+          },
+        }
+      }
+      throw new Error(`Unexpected token: ${token}`)
+    },
+  } as any
+
+  const result = await ensureGoogleCustomer({
+    container,
+    authIdentityId: "auth_456",
+    email: "a@b.com",
+  })
+
+  assert.equal(result.id, "cus_123")
+  assert.deepEqual(updated, [
+    { id: "auth_456", app_metadata: { customer_id: "cus_123" } },
+  ])
+})

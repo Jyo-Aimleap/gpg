@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PAGE_SEO } from '../data/seo';
+import { buildWebPageSchema, buildBreadcrumbSchema } from '../lib/seo';
+
+const schemas = [
+  buildWebPageSchema(
+    {
+      name: PAGE_SEO.shippingPolicy.title,
+      description: PAGE_SEO.shippingPolicy.description,
+      path: '/shipping-delivery-policy/',
+    },
+    Astro.site
+  ),
+  buildBreadcrumbSchema(
+    [
+      { name: 'Home', path: '/' },
+      { name: 'Shipping & Delivery Policy', path: '/shipping-delivery-policy/' },
+    ],
+    Astro.site
+  ),
+];
+---
+
+<BaseLayout seo={PAGE_SEO.shippingPolicy} schemas={schemas}>
+  <article class="max-w-3xl mx-auto px-4 sm:px-6 py-14 space-y-6 text-muted leading-relaxed" data-reveal>
+    <header class="space-y-2 pb-6 border-b border-line">
+      <p class="text-xs font-semibold uppercase tracking-widest text-spice">Help</p>
+      <h1 class="font-head text-3xl sm:text-4xl font-bold text-forest">
+        Shipping &amp; Delivery Policy
+      </h1>
+      <p class="text-xs text-muted">Last Updated: 18-09-2026</p>
+    </header>
+
+    <h2 class="font-head text-xl font-semibold text-forest pt-2">Order Processing</h2>
+    <p>
+      Orders are generally processed within 1–3 business days after successful payment confirmation. Orders placed on Sundays or public holidays are processed on the next working day.
+    </p>
+
+    <h2 class="font-head text-xl font-semibold text-forest pt-2">Delivery Time</h2>
+    <ul class="list-disc pl-5 space-y-1.5">
+      <li><strong>Kerala:</strong> 2–5 business days after dispatch</li>
+      <li><strong>Other parts of India:</strong> 3–7 business days after dispatch</li>
+    </ul>
+
+    <h2 class="font-head text-xl font-semibold text-forest pt-2">Shipping Charges</h2>
+    <p>
+      Shipping charges, if applicable, are displayed during checkout before the order is completed. Free shipping applies on orders above ₹500.
+    </p>
+
+    <h2 class="font-head text-xl font-semibold text-forest pt-2">Delivery Address</h2>
+    <p>
+      Customers are responsible for providing a complete and accurate shipping address (name, building/street, city, state, PIN code, and contact number).
+    </p>
+  </article>
+</BaseLayout>

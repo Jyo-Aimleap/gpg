@@ -1,0 +1,45 @@
+---
+import { FAQS } from '../../data/faqs';
+---
+
+<section class="py-16 sm:py-20 bg-cream/70 border-t border-sand" data-reveal>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+      <div class="space-y-2">
+        <span class="inline-block rounded-full bg-green text-white text-xs font-bold lowercase px-3.5 py-1">
+          faq
+        </span>
+        <h2 class="noka-display text-3xl sm:text-5xl font-extrabold text-ink">
+          good questions
+        </h2>
+        <p class="text-muted text-sm sm:text-base lowercase">
+          can’t find your answer? message us any time.
+        </p>
+      </div>
+      <a
+        href="https://wa.me/919995655165?text=Hi%20Grandpa%27s%20Garden%21%20I%27d%20like%20to%20know%20more%20about%20your%20spices."
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 rounded-full bg-forest hover:bg-green text-white font-bold text-sm lowercase px-6 py-3 shrink-0 self-start sm:self-auto transition-colors"
+      >
+        ask on whatsapp
+      </a>
+    </div>
+
+    <div class="space-y-3">
+      {FAQS.map((item) => (
+        <details class="group rounded-3xl border border-sand bg-white px-6 py-4 shadow-2xs">
+          <summary class="cursor-pointer list-none flex items-center justify-between gap-4 font-head text-base sm:text-lg font-bold text-forest">
+            <span>{item.question}</span>
+            <span class="w-8 h-8 rounded-full bg-cream text-green flex items-center justify-center transition-transform duration-200 group-open:rotate-45 shrink-0" aria-hidden="true">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M6 1.5v9M1.5 6h9" />
+              </svg>
+            </span>
+          </summary>
+          <p class="mt-3 text-sm text-muted leading-relaxed">{item.answer}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

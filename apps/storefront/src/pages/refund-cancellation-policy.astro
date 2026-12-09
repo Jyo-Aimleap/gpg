@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PAGE_SEO } from '../data/seo';
+import { buildWebPageSchema, buildBreadcrumbSchema } from '../lib/seo';
+
+const schemas = [
+  buildWebPageSchema(
+    {
+      name: PAGE_SEO.refundPolicy.title,
+      description: PAGE_SEO.refundPolicy.description,
+      path: '/refund-cancellation-policy/',
+    },
+    Astro.site
+  ),
+  buildBreadcrumbSchema(
+    [
+      { name: 'Home', path: '/' },
+      { name: 'Refund & Cancellation Policy', path: '/refund-cancellation-policy/' },
+    ],
+    Astro.site
+  ),
+];
+---
+
+<BaseLayout seo={PAGE_SEO.refundPolicy} schemas={schemas}>
+  <article class="max-w-3xl mx-auto px-4 sm:px-6 py-14 space-y-6 text-muted leading-relaxed" data-reveal>
+    <header class="space-y-2 pb-6 border-b border-line">
+      <p class="text-xs font-semibold uppercase tracking-widest text-spice">Help</p>
+      <h1 class="font-head text-3xl sm:text-4xl font-bold text-forest">
+        Refund &amp; Cancellation Policy
+      </h1>
+      <p class="text-xs text-muted">Last Updated: 18-09-2026</p>
+    </header>
+
+    <p>
+      Thank you for shopping with My Grandpa’s Garden. We aim to provide quality products and a smooth shopping experience.
+    </p>
+
+    <h2 class="font-head text-xl font-semibold text-forest pt-2">Order Cancellation</h2>
+    <p>
+      Customers may request cancellation of an order before it has been dispatched by contacting us at <a href="mailto:hello@mygrandpasgarden.com" class="text-green underline">hello@mygrandpasgarden.com</a> or calling <a href="tel:+919995655165" class="text-green underline">+91 99956 55165</a>. Once dispatched, cancellation may not be possible.
+    </p>
+
+    <h2 class="font-head text-xl font-semibold text-forest pt-2">Damaged or Incorrect Products</h2>
+    <p>
+      If you receive a product that is damaged, defective, tampered with, or incorrect, please contact us within <strong>48 hours of delivery</strong> with your order number, photographs of the product and packaging, description of the issue, and an unboxing video where available.
+    </p>
+
+    <h2 class="font-head text-xl font-semibold text-forest pt-2">Refund Eligibility</h2>
+    <ul class="list-disc pl-5 space-y-1.5">
+      <li>Product received damaged</li>
+      <li>Incorrect product delivered</li>
+      <li>Product missing from the order</li>
+      <li>Order accepted for cancellation before dispatch</li>
+    </ul>
+  </article>
+</BaseLayout>

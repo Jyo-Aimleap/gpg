@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <rect width="128" height="128" rx="28" fill="#173f27" />
+  <rect x="7" y="7" width="114" height="114" rx="22" stroke="#c9a24b" stroke-width="3" stroke-opacity="0.75" />
+  <!-- Center leaf -->
+  <path
+    d="M64 22c-11 13-16 28-14 44 1.5 11 7 20 14 27 7-7 12.5-16 14-27 2-16-3-31-14-44Z"
+    fill="#4f9a3a"
+  />
+  <path d="M64 28v62" stroke="#faf6ec" stroke-width="2.4" stroke-linecap="round" stroke-opacity="0.85" />
+  <!-- Left leaf -->
+  <path
+    d="M27 52c14 1 25 8 31 19 4 8 5 17 3 25-10-4-19-10-25-19-6-8-9-17-9-25Z"
+    fill="#6eb854"
+  />
+  <path d="M32 57c9 8 18 19 26 33" stroke="#faf6ec" stroke-width="2" stroke-linecap="round" stroke-opacity="0.8" />
+  <!-- Right leaf -->
+  <path
+    d="M101 52c-14 1-25 8-31 19-4 8-5 17-3 25 10-4 19-10 25-19 6-8 9-17 9-25Z"
+    fill="#3d822b"
+  />
+  <path d="M96 57c-9 8-18 19-26 33" stroke="#faf6ec" stroke-width="2" stroke-linecap="round" stroke-opacity="0.8" />
+  <!-- Gold stem accent -->
+  <path d="M64 90v16" stroke="#c9a24b" stroke-width="3.5" stroke-linecap="round" />
+</svg>

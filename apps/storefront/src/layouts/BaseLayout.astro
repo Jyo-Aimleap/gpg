@@ -1,0 +1,307 @@
+---
+import '../styles/global.css';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import CartDrawer from '../components/CartDrawer.astro';
+import { SITE_SEO, type PageSeoConfig } from '../data/seo';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'product';
+  noindex?: boolean;
+  seo?: Partial<PageSeoConfig>;
+  schemas?: Record<string, unknown>[];
+}
+
+const {
+  seo,
+  title = seo?.title ?? SITE_SEO.defaultTitle,
+  description = seo?.description ?? SITE_SEO.defaultDescription,
+  ogImage = seo?.ogImage ?? SITE_SEO.defaultOgImage,
+  ogType = seo?.ogType ?? 'website',
+  noindex = seo?.noindex ?? false,
+  schemas = [],
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).toString();
+const ogImageUrl = new URL(ogImage, Astro.site ?? Astro.url).toString();
+const robotsContent = noindex ? 'noindex, nofollow' : 'index, follow';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={robotsContent} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta name="theme-color" content={SITE_SEO.themeColor} />
+
+    <!-- Favicons & App Icons -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE_SEO.siteName} />
+    <meta property="og:locale" content={SITE_SEO.locale} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    {schemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+
+    <slot name="head" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      />
+    </noscript>
+  </head>
+  <body class="min-h-screen flex flex-col bg-white text-ink">
+    <a
+      href="#content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-forest focus:text-white focus:px-4 focus:py-2 focus:rounded-lg"
+    >
+      Skip to content
+    </a>
+
+    <Navbar />
+
+    <main id="content" class="flex-1">
+      <slot />
+    </main>
+
+    <Footer />
+    <CartDrawer />
+
+    <!-- Floating WhatsApp CTA -->
+    <a
+      href="https://wa.me/919995655165?text=Hi%20Grandpa%27s%20Garden%21%20I%27d%20like%20to%20know%20more%20about%20your%20spices."
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Chat on WhatsApp"
+      class="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 rounded-full bg-forest hover:bg-green text-white font-bold text-xs sm:text-sm lowercase px-4 py-3 shadow-lg transition-transform hover:-translate-y-0.5"
+    >
+      <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+        <path d="M9.5 8.5c0 3 2.5 6 6 6l1-1.5-2-1-1 .8a4 4 0 0 1-2.3-2.3l.8-1-1-2Z" />
+      </svg>
+      <span class="hidden sm:inline">chat on whatsapp</span>
+    </a>
+
+    <!-- Global Cart Drawer + Scroll Reveal Engine -->
+    <script>
+      interface CartItem {
+        id: string;
+        name: string;
+        price: number;
+        image: string;
+        weight: string;
+        bg: string;
+        qty: number;
+      }
+
+      const STORAGE_KEY = 'gg_cart_v1';
+
+      const drawer = document.getElementById('gg-cart-drawer');
+      const backdrop = document.getElementById('gg-cart-backdrop');
+      const closeBtn = document.getElementById('gg-cart-close');
+      const openBtn = document.getElementById('gg-cart-open');
+      const navCount = document.getElementById('gg-nav-cart-count');
+      const drawerCount = document.getElementById('gg-drawer-count');
+      const emptyEl = document.getElementById('gg-cart-empty');
+      const itemsEl = document.getElementById('gg-cart-items');
+      const footerEl = document.getElementById('gg-cart-footer');
+      const subtotalEl = document.getElementById('gg-cart-subtotal');
+
+      function readCart(): CartItem[] {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]') as CartItem[];
+          return parsed.map((item) => ({
+            ...item,
+            image: item.image?.replace(/^(\/images\/[^?]+)\.(png|jpeg)$/i, '$1.webp') || item.image,
+          }));
+        } catch {
+          return [];
+        }
+      }
+
+      function saveCart(cart: CartItem[]) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+        renderCart(cart);
+        window.dispatchEvent(new CustomEvent('gg-cart-changed', { detail: { source: 'drawer' } }));
+      }
+
+      function openCart() {
+        drawer?.classList.remove('translate-x-full');
+        backdrop?.classList.remove('opacity-0', 'pointer-events-none');
+      }
+
+      function closeCart() {
+        drawer?.classList.add('translate-x-full');
+        backdrop?.classList.add('opacity-0', 'pointer-events-none');
+      }
+
+      function renderCart(cart: CartItem[]) {
+        const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+        const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+        if (navCount) navCount.textContent = String(totalQty);
+        if (drawerCount) drawerCount.textContent = String(totalQty);
+
+        if (cart.length === 0) {
+          emptyEl?.classList.remove('hidden');
+          itemsEl?.classList.add('hidden');
+          footerEl?.classList.add('hidden');
+          return;
+        }
+
+        emptyEl?.classList.add('hidden');
+        itemsEl?.classList.remove('hidden');
+        footerEl?.classList.remove('hidden');
+
+        if (itemsEl) {
+          const existingIds = Array.from(itemsEl.children)
+            .map((li) => (li as HTMLElement).dataset.cartItemId)
+            .join('|');
+          const nextIds = cart.map((i) => i.id).join('|');
+
+          if (existingIds === nextIds && existingIds !== '') {
+            cart.forEach((item) => {
+              const li = itemsEl.querySelector(`[data-cart-item-id="${CSS.escape(item.id)}"]`);
+              const qtyEl = li?.querySelector('[data-item-qty]');
+              const totalEl = li?.querySelector('[data-item-total]');
+              if (qtyEl) qtyEl.textContent = String(item.qty);
+              if (totalEl) totalEl.textContent = `₹${item.price * item.qty}`;
+            });
+          } else {
+            itemsEl.innerHTML = cart
+              .map(
+                (item) => `
+              <li data-cart-item-id="${item.id}" class="flex items-center gap-3.5 p-3 rounded-2xl border border-line bg-white">
+                <div class="w-16 h-16 rounded-xl shrink-0 flex items-center justify-center overflow-hidden p-1.5" style="background-color: ${item.bg}">
+                  <img src="${item.image}" alt="${item.name}" width="230" height="595" class="max-h-full max-w-full w-auto h-full object-contain" />
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p class="font-head text-sm font-bold lowercase text-ink truncate">${item.name}</p>
+                  <p class="text-xs text-muted">${item.weight} · ₹${item.price}</p>
+                  <div class="mt-2 inline-flex items-center gap-2 rounded-full border border-line px-2 py-0.5">
+                    <button type="button" data-qty-delta="-1" data-id="${item.id}" class="w-5 h-5 text-xs font-bold text-ink hover:text-green cursor-pointer" aria-label="Decrease quantity">−</button>
+                    <span data-item-qty class="text-xs font-bold min-w-4 text-center">${item.qty}</span>
+                    <button type="button" data-qty-delta="1" data-id="${item.id}" class="w-5 h-5 text-xs font-bold text-ink hover:text-green cursor-pointer" aria-label="Increase quantity">+</button>
+                  </div>
+                </div>
+                <div class="text-right space-y-1">
+                  <p data-item-total class="font-head text-sm font-extrabold text-forest">₹${item.price * item.qty}</p>
+                  <button type="button" data-remove-id="${item.id}" class="text-[11px] text-muted hover:text-danger underline cursor-pointer">remove</button>
+                </div>
+              </li>`
+              )
+              .join('');
+          }
+        }
+
+        if (subtotalEl) subtotalEl.textContent = `₹${subtotal}`;
+      }
+
+      // Event delegation for add / qty / remove
+      document.addEventListener('click', (e) => {
+        const target = e.target as HTMLElement;
+        const addBtn = target.closest('[data-add-to-cart]') as HTMLElement | null;
+        if (addBtn) {
+          const id = addBtn.dataset.productId || '';
+          const name = addBtn.dataset.productName || '';
+          const price = Number(addBtn.dataset.productPrice || '0');
+          const image = addBtn.dataset.productImage || '';
+          const weight = addBtn.dataset.productWeight || '55g Jar';
+          const bg = addBtn.dataset.productBg || '#1f6b3a';
+          const qty = Math.max(1, Number(addBtn.dataset.productQty || '1'));
+
+          const cart = readCart();
+          const existing = cart.find((i) => i.id === id);
+          if (existing) existing.qty += qty;
+          else cart.push({ id, name, price, image, weight, bg, qty });
+          saveCart(cart);
+          openCart();
+          return;
+        }
+
+        const qtyBtn = target.closest('[data-qty-delta]') as HTMLElement | null;
+        if (qtyBtn) {
+          const id = qtyBtn.dataset.id || '';
+          const delta = Number(qtyBtn.dataset.qtyDelta || '0');
+          let cart = readCart();
+          cart = cart
+            .map((i) => (i.id === id ? { ...i, qty: i.qty + delta } : i))
+            .filter((i) => i.qty > 0);
+          saveCart(cart);
+          return;
+        }
+
+        const rmBtn = target.closest('[data-remove-id]') as HTMLElement | null;
+        if (rmBtn) {
+          const id = rmBtn.dataset.removeId || '';
+          const cart = readCart().filter((i) => i.id !== id);
+          saveCart(cart);
+        }
+      });
+
+      openBtn?.addEventListener('click', openCart);
+      closeBtn?.addEventListener('click', closeCart);
+      backdrop?.addEventListener('click', closeCart);
+
+      renderCart(readCart());
+      window.addEventListener('storage', () => renderCart(readCart()));
+
+      // Scroll-triggered reveals
+      const reveals = document.querySelectorAll('[data-reveal]');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-inview');
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.05, rootMargin: '0px 0px -24px 0px' }
+        );
+        reveals.forEach((el) => io.observe(el));
+      } else {
+        reveals.forEach((el) => el.classList.add('is-inview'));
+      }
+    </script>
+  </body>
+</html>

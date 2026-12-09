@@ -1,0 +1,41 @@
+<section class="py-16 bg-white">
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 text-center space-y-5">
+    <h2 class="font-head text-3xl sm:text-4xl font-bold text-forest">
+      Get recipes &amp; early offers
+    </h2>
+    <p class="text-muted text-base max-w-xl mx-auto">
+      One short email a month. Spice tips, family recipes and first access to new harvests.
+    </p>
+    <form
+      id="newsletter-form"
+      class="mt-4 flex flex-col sm:flex-row gap-3 max-w-md mx-auto"
+    >
+      <label for="newsletter-email" class="sr-only">Email</label>
+      <input
+        id="newsletter-email"
+        type="email"
+        required
+        placeholder="Your email address"
+        class="flex-1 rounded-full border border-line px-5 py-3 text-sm text-ink placeholder:text-muted focus:border-green focus:outline-none"
+      />
+      <button
+        type="submit"
+        class="rounded-full bg-green hover:bg-green-hover text-white font-semibold text-sm px-7 py-3 transition-colors cursor-pointer"
+      >
+        Subscribe
+      </button>
+    </form>
+  </div>
+</section>
+
+<script>
+  document.getElementById('newsletter-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = (document.getElementById('newsletter-email') as HTMLInputElement)?.value.trim() || '';
+    const subject = encodeURIComponent('Newsletter subscription');
+    const body = encodeURIComponent(`Please add ${email} to Grandpa's Garden harvest updates.`);
+    window.location.href = `mailto:hello@mygrandpasgarden.com?subject=${subject}&body=${body}`;
+    const btn = (e.currentTarget as HTMLFormElement).querySelector('button[type="submit"]');
+    if (btn) btn.textContent = 'Opening email app...';
+  });
+</script>

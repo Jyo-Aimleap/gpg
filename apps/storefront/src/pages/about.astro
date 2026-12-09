@@ -1,0 +1,229 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import IconStripSection from '../components/sections/IconStripSection.astro';
+import { PAGE_SEO } from '../data/seo';
+import { buildWebPageSchema, buildBreadcrumbSchema } from '../lib/seo';
+
+const schemas = [
+  buildWebPageSchema(
+    {
+      type: 'AboutPage',
+      name: PAGE_SEO.about.title,
+      description: PAGE_SEO.about.description,
+      path: '/about/',
+    },
+    Astro.site
+  ),
+  buildBreadcrumbSchema(
+    [
+      { name: 'Home', path: '/' },
+      { name: 'Our Story', path: '/about/' },
+    ],
+    Astro.site
+  ),
+];
+---
+
+<BaseLayout seo={PAGE_SEO.about} schemas={schemas}>
+  <!-- 1. Noka-Style Full-Bleed Hero Banner with Curved White Bottom Arch -->
+  <section class="relative overflow-hidden bg-forest text-white min-h-[58vh] sm:min-h-[66vh] flex items-center justify-center">
+    <img
+      src="/images/media/WhatsApp-Image-2026-09-21-at-1.57.37-PM-768x1365.webp"
+      alt="Lush Malabar spice plantation in Kerala"
+      class="absolute inset-0 w-full h-full object-cover object-center"
+    />
+    <div class="absolute inset-0 bg-black/40" aria-hidden="true"></div>
+
+    <div class="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 text-center space-y-4 pb-12">
+      <h1 class="noka-display text-4xl sm:text-6xl font-extrabold text-white drop-shadow-sm">
+        the grandpa’s garden story
+      </h1>
+      <p class="text-white/90 text-base sm:text-lg max-w-xl mx-auto lowercase leading-relaxed">
+        we set out to bring pure, hand-milled malabar spices from our family grove straight to your kitchen — with nothing added, ever.
+      </p>
+    </div>
+
+    <!-- Curved White Bottom Arch -->
+    <div class="absolute bottom-0 left-0 right-0 overflow-hidden leading-none pointer-events-none">
+      <svg viewBox="0 0 1440 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-10 sm:h-14 text-white" preserveAspectRatio="none">
+        <path d="M0 64C480 0 960 0 1440 64H0Z" fill="currentColor" />
+      </svg>
+    </div>
+  </section>
+
+  <!-- 2. Two-Column Origin Story -->
+  <section class="py-16 sm:py-24 bg-white" data-reveal>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <div class="rounded-3xl overflow-hidden shadow-lg aspect-[4/5] max-w-md mx-auto lg:max-w-none w-full bg-cream">
+        <img
+          src="/images/media/jf-768x1365.webp"
+          alt="Family spice farm in Malabar, Kerala"
+          width="768"
+          height="1365"
+          loading="lazy"
+          class="w-full h-full object-cover"
+        />
+      </div>
+
+      <div class="space-y-6">
+        <span class="inline-block rounded-full bg-green text-white text-xs font-bold lowercase px-4 py-1.5">
+          the grandpa’s garden story
+        </span>
+        <h2 class="noka-display text-3xl sm:text-5xl font-extrabold text-ink">
+          seventy years of heritage in every jar
+        </h2>
+        <div class="space-y-4 text-muted text-base leading-relaxed">
+          <p>
+            Our journey began in 1954, rooted in a simple belief passed down by our grandfather: when you start with the finest Malabar spices and treat them with patience, the natural aroma speaks for itself.
+          </p>
+          <p>
+            In a world of mass-produced spice blends, we chose the slower path — handpicking ripe nutmeg, cardamom, and black pepper under Kerala’s monsoon canopy, drying them naturally, and milling in small batches.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 py-4 border-y border-line">
+          <div>
+            <span class="block font-head text-2xl sm:text-3xl font-extrabold text-forest">1954</span>
+            <span class="text-xs lowercase text-muted">family farm since</span>
+          </div>
+          <div>
+            <span class="block font-head text-2xl sm:text-3xl font-extrabold text-forest">70+</span>
+            <span class="text-xs lowercase text-muted">years of craft</span>
+          </div>
+          <div>
+            <span class="block font-head text-2xl sm:text-3xl font-extrabold text-forest">100%</span>
+            <span class="text-xs lowercase text-muted">pure, no fillers</span>
+          </div>
+        </div>
+
+        <p class="font-serif italic text-xl text-forest pt-1">
+          — Grandpa’s Family Grove, Malabar
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Full-Bleed Farm Banner with Floating White Card -->
+  <section class="relative overflow-hidden min-h-[420px] sm:min-h-[500px] flex items-end" data-reveal>
+    <img
+      src="/images/media/WhatsApp-Image-2026-09-21-at-1.57.38-PM-2-768x1365.webp"
+      alt="Sunlight filtering through the family spice farm in Kerala"
+      loading="lazy"
+      class="absolute inset-0 w-full h-full object-cover object-center"
+    />
+    <div class="absolute inset-0 bg-black/25" aria-hidden="true"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+      <div class="max-w-md rounded-3xl bg-white p-7 sm:p-9 shadow-xl space-y-3">
+        <h2 class="noka-display text-2xl sm:text-3xl font-extrabold text-ink">
+          honoring our soil. nourishing your table.
+        </h2>
+        <p class="text-sm sm:text-base text-muted leading-relaxed">
+          Our trees grow beneath natural shade from coconut palms and native Kerala flora — supporting biodiversity, chemical-free soil, and full-bodied essential oils.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. High-Contrast Spice-to-Marigold Values Band -->
+  <section class="py-16 sm:py-24 bg-gradient-to-br from-spice to-marigold text-white" data-reveal>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-14">
+      <div class="text-center max-w-2xl mx-auto space-y-3">
+        <h2 class="noka-display text-4xl sm:text-6xl font-extrabold text-white">
+          zero shortcuts, pure malabar
+        </h2>
+        <p class="text-white/90 text-sm sm:text-base lowercase">
+          every harvest is tended, dried, and milled with respect for traditional kerala methods.
+        </p>
+      </div>
+
+      <!-- Row 1 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-14 items-center">
+        <div class="rounded-3xl overflow-hidden shadow-xl aspect-[4/3] bg-white/10">
+          <img
+            src="/images/media/nut1-768x1365.webp"
+            alt="Ripe nutmeg fruit split open to reveal bright red mace"
+            loading="lazy"
+            class="w-full h-full object-cover"
+          />
+        </div>
+        <div class="space-y-3">
+          <h3 class="noka-display text-2xl sm:text-4xl font-extrabold text-white">
+            handpicked at peak ripeness
+          </h3>
+          <p class="text-white/90 text-sm sm:text-base leading-relaxed">
+            We harvest only when each fruit splits naturally — never too early, never rushed. Every nutmeg seed and crimson mace strand is collected by hand into woven baskets.
+          </p>
+        </div>
+      </div>
+
+      <!-- Row 2 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-14 items-center">
+        <div class="space-y-3 order-2 md:order-1">
+          <h3 class="noka-display text-2xl sm:text-4xl font-extrabold text-white">
+            single-origin, zero additives
+          </h3>
+          <p class="text-white/90 text-sm sm:text-base leading-relaxed">
+            No anti-caking agents, no artificial colours, and no fillers. Just small-batch milled Malabar nutmeg, black pepper, and green cardamom sealed fresh in glass jars.
+          </p>
+        </div>
+        <div class="rounded-3xl overflow-hidden shadow-xl aspect-[4/3] bg-white/10 order-1 md:order-2">
+          <img
+            src="/images/media/WhatsApp-Image-2026-09-22-at-8.45.30-PM-1-768x1365.webp"
+            alt="Hand-harvested Malabar spices at Grandpa's Garden"
+            loading="lazy"
+            class="w-full h-full object-cover"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Floating Spice Benefits Strip -->
+  <div class="relative overflow-hidden bg-white">
+    <img
+      src="/images/spices/cardamom.webp"
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      class="hidden lg:block pointer-events-none select-none absolute left-8 top-6 w-20 -rotate-12 opacity-85 drop-shadow-md animate-float-slow"
+    />
+    <img
+      src="/images/spices/pepper.webp"
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      class="hidden lg:block pointer-events-none select-none absolute right-8 bottom-6 w-20 rotate-12 opacity-85 drop-shadow-md animate-float-slow-rev"
+    />
+    <IconStripSection />
+  </div>
+
+  <!-- 6. Bottom Rounded Green Shop CTA Card -->
+  <section class="py-10 sm:py-16 bg-white" data-reveal>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="rounded-3xl bg-green text-white p-8 sm:p-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-center shadow-lg overflow-hidden">
+        <div class="md:col-span-4 flex items-center justify-center gap-2">
+          <img src="/images/jars/nutmeg.webp" alt="Nutmeg Powder" loading="lazy" class="h-28 sm:h-32 w-auto object-contain -rotate-6 drop-shadow-lg" />
+          <img src="/images/jars/pepper.webp" alt="Black Pepper Powder" loading="lazy" class="h-32 sm:h-36 w-auto object-contain drop-shadow-xl" />
+          <img src="/images/jars/cardamom.webp" alt="Cardamom Powder" loading="lazy" class="h-28 sm:h-32 w-auto object-contain rotate-6 drop-shadow-lg" />
+        </div>
+        <div class="md:col-span-5 text-center md:text-left space-y-1.5">
+          <h2 class="noka-display text-3xl sm:text-4xl font-extrabold text-white">
+            ready to shop?
+          </h2>
+          <p class="text-white/90 text-sm sm:text-base lowercase">
+            taste authentic malabar spices milled fresh from our family farm.
+          </p>
+        </div>
+        <div class="md:col-span-3 flex justify-center md:justify-end">
+          <a
+            href="/shop/"
+            class="inline-flex items-center justify-center rounded-full bg-white hover:bg-cream text-forest font-extrabold text-sm lowercase px-8 py-3.5 shadow-md transition-transform hover:-translate-y-0.5"
+          >
+            shop now
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

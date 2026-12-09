@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PAGE_SEO } from '../data/seo';
+import { buildWebPageSchema, buildBreadcrumbSchema } from '../lib/seo';
+
+const schemas = [
+  buildWebPageSchema(
+    {
+      name: PAGE_SEO.termsConditions.title,
+      description: PAGE_SEO.termsConditions.description,
+      path: '/terms-conditions/',
+    },
+    Astro.site
+  ),
+  buildBreadcrumbSchema(
+    [
+      { name: 'Home', path: '/' },
+      { name: 'Terms & Conditions', path: '/terms-conditions/' },
+    ],
+    Astro.site
+  ),
+];
+---
+
+<BaseLayout seo={PAGE_SEO.termsConditions} schemas={schemas}>
+  <article class="max-w-3xl mx-auto px-4 sm:px-6 py-14 space-y-6 text-muted leading-relaxed" data-reveal>
+    <header class="space-y-2 pb-6 border-b border-line">
+      <p class="text-xs font-semibold uppercase tracking-widest text-spice">Legal</p>
+      <h1 class="font-head text-3xl sm:text-4xl font-bold text-forest">Terms &amp; Conditions</h1>
+      <p class="text-xs text-muted">Last Updated: 19-09-2026</p>
+    </header>
+
+    <p>
+      Welcome to My Grandpa’s Garden. By accessing or using our website and purchasing products from us, you agree to the following Terms &amp; Conditions.
+    </p>
+
+    <h2 class="font-head text-xl font-semibold text-forest pt-2">Website Use</h2>
+    <p>
+      You agree to use this website only for lawful purposes and in a manner that does not violate applicable laws or the rights of others.
+    </p>
+
+    <h2 class="font-head text-xl font-semibold text-forest pt-2">Product Information &amp; Pricing</h2>
+    <p>
+      We make reasonable efforts to ensure product descriptions, images, and prices in Indian Rupees (INR) are accurate. Minor natural variations in colour, texture, or aroma may occur because our spices are small-batch agricultural products.
+    </p>
+
+    <h2 class="font-head text-xl font-semibold text-forest pt-2">Orders</h2>
+    <p>
+      When you place an order, you agree to provide accurate and complete information necessary for processing and delivery.
+    </p>
+  </article>
+</BaseLayout>

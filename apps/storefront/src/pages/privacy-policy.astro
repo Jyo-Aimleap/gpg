@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PAGE_SEO } from '../data/seo';
+import { buildWebPageSchema, buildBreadcrumbSchema } from '../lib/seo';
+
+const schemas = [
+  buildWebPageSchema(
+    {
+      name: PAGE_SEO.privacyPolicy.title,
+      description: PAGE_SEO.privacyPolicy.description,
+      path: '/privacy-policy/',
+    },
+    Astro.site
+  ),
+  buildBreadcrumbSchema(
+    [
+      { name: 'Home', path: '/' },
+      { name: 'Privacy Policy', path: '/privacy-policy/' },
+    ],
+    Astro.site
+  ),
+];
+---
+
+<BaseLayout seo={PAGE_SEO.privacyPolicy} schemas={schemas}>
+  <article class="max-w-3xl mx-auto px-4 sm:px-6 py-14 space-y-6 text-muted leading-relaxed" data-reveal>
+    <header class="space-y-2 pb-6 border-b border-line">
+      <p class="text-xs font-semibold uppercase tracking-widest text-spice">Legal</p>
+      <h1 class="font-head text-3xl sm:text-4xl font-bold text-forest">Privacy Policy</h1>
+      <p class="text-xs text-muted">Last Updated: 18-09-2026</p>
+    </header>
+
+    <p>
+      My Grandpa’s Garden respects your privacy and is committed to protecting the personal information you provide when using our website.
+    </p>
+
+    <h2 class="font-head text-xl font-semibold text-forest pt-2">Information We Collect</h2>
+    <ul class="list-disc pl-5 space-y-1.5">
+      <li>Name, email address, and phone number</li>
+      <li>Billing address, shipping address, and order details</li>
+      <li>Payment and transaction information</li>
+      <li>Website usage information and enquiries you submit</li>
+    </ul>
+
+    <h2 class="font-head text-xl font-semibold text-forest pt-2">How We Use Your Information</h2>
+    <ul class="list-disc pl-5 space-y-1.5">
+      <li>Process and fulfil your orders and deliver products to you</li>
+      <li>Communicate about your orders and provide customer support</li>
+      <li>Improve our website and prevent fraudulent transactions</li>
+      <li>Comply with applicable legal and regulatory requirements</li>
+    </ul>
+
+    <h2 class="font-head text-xl font-semibold text-forest pt-2">Payment Information</h2>
+    <p>
+      Payments made through our website are processed by third-party payment service providers such as Razorpay. We do not intentionally store your complete debit card, credit card, UPI PIN, or banking password on our own servers.
+    </p>
+
+    <h2 class="font-head text-xl font-semibold text-forest pt-2">Contact Us</h2>
+    <p>
+      For privacy-related questions, email us at <a href="mailto:hello@mygrandpasgarden.com" class="text-green underline">hello@mygrandpasgarden.com</a>.
+    </p>
+  </article>
+</BaseLayout>

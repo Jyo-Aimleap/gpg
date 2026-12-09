@@ -1,0 +1,445 @@
+---
+import { PRODUCTS } from '../data/products';
+
+const currentPath = Astro.url.pathname;
+
+const navLinks = [
+  { label: 'shop', href: '/shop/' },
+  { label: 'our story', href: '/about/' },
+  { label: 'our farm', href: '/our-farm/' },
+  { label: 'contact', href: '/lets-keep-in-touch/' },
+];
+
+const shopCategories = [
+  { key: 'all', label: 'all spices', href: '/shop/' },
+  { key: 'spice-powders', label: 'spice powders', href: '/product-category/spice-powders/' },
+  { key: 'best-sellers', label: 'best sellers', href: '/shop/' },
+  { key: 'organic-spices', label: 'kerala organic', href: '/product-tag/organic-spices/' },
+  { key: 'nutmeg-powder', label: 'nutmeg & jaathikka', href: '/product-tag/nutmeg-powder/' },
+];
+
+function getProductMenuKeys(p: (typeof PRODUCTS)[number]) {
+  return ['all', p.categorySlug, 'best-sellers', ...p.tags].join(' ');
+}
+---
+
+<header class="sticky top-0 z-40">
+  <!-- Noka-style Berry Marquee Announcement Bar -->
+  <div class="bg-berry text-white text-xs font-bold uppercase tracking-wider py-2 overflow-hidden">
+    <div class="animate-marquee">
+      {Array.from({ length: 8 }).map(() => (
+        <span class="inline-flex items-center gap-6 px-4 whitespace-nowrap">
+          <span>100% PURE MALABAR SPICES</span>
+          <span aria-hidden="true">·</span>
+          <a href="/shop/" class="underline underline-offset-2 hover:text-gold transition-colors">
+            SHOP NOW
+          </a>
+          <span aria-hidden="true">·</span>
+          <span>DISPATCHED WITHIN 24 HOURS</span>
+          <span aria-hidden="true">·</span>
+        </span>
+      ))}
+    </div>
+  </div>
+
+  <!-- Sub-strip + Floating Pill Navbar -->
+  <div class="bg-gradient-to-b from-black/15 to-transparent pb-2 pt-1.5 px-3 sm:px-6 pointer-events-none">
+    <p class="text-center text-[11px] sm:text-xs font-medium text-white drop-shadow-xs mb-1.5 hidden">
+      hand-milled in kerala · free shipping offers available
+    </p>
+
+    <div class="max-w-7xl mx-auto pointer-events-auto relative">
+      <div class="relative rounded-full bg-white/96 backdrop-blur-md shadow-[0_8px_30px_rgba(0,0,0,0.08)] border border-black/5 px-3 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-3">
+        <!-- Left Desktop Nav -->
+        <div class="hidden md:flex items-center gap-4">
+          <div>
+            <button
+              id="gg-shop-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls="gg-shop-dropdown"
+              class="inline-flex items-center gap-1.5 rounded-full bg-cream hover:bg-sand text-ink font-semibold text-sm lowercase px-4 py-2 transition-colors cursor-pointer"
+            >
+              <span>shop</span>
+              <svg
+                id="gg-shop-toggle-icon"
+                class="w-2.5 h-2.5 shrink-0 transition-transform duration-200"
+                viewBox="0 0 12 12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M6 1.5v9M1.5 6h9" />
+              </svg>
+            </button>
+          </div>
+
+          <a
+            href="/about/"
+            aria-current={currentPath.startsWith('/about') ? 'page' : undefined}
+            class:list={[
+              'text-sm font-semibold lowercase transition-colors',
+              currentPath.startsWith('/about') ? 'text-green' : 'text-ink hover:text-green',
+            ]}
+          >
+            our story
+          </a>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button
+          id="gg-mobile-menu-open"
+          type="button"
+          aria-label="Open menu"
+          class="md:hidden w-10 h-10 rounded-full hover:bg-cream grid place-items-center text-ink transition-colors cursor-pointer"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+
+        <!-- Center Brand Wordmark / Logo -->
+        <a
+          href="/"
+          class="shrink-0 flex items-center gap-2 md:absolute md:left-1/2 md:-translate-x-1/2"
+          aria-label="My Grandpa's Garden Home"
+        >
+          <img
+            src="/images/media/cropped-ChatGPT-Image-Sep-2-2026-11_56_45-PM-600x200.webp"
+            alt="My Grandpa's Garden"
+            class="h-9 sm:h-10 w-auto object-contain"
+            width="240"
+            height="80"
+          />
+        </a>
+
+        <!-- Right Desktop Nav + Cart Pill -->
+        <div class="flex items-center gap-4">
+          <a
+            href="/our-farm/"
+            aria-current={currentPath.startsWith('/our-farm') ? 'page' : undefined}
+            class:list={[
+              'hidden md:inline-block text-sm font-semibold lowercase transition-colors',
+              currentPath.startsWith('/our-farm') ? 'text-green' : 'text-ink hover:text-green',
+            ]}
+          >
+            our farm
+          </a>
+          <a
+            href="/lets-keep-in-touch/"
+            aria-current={currentPath.startsWith('/lets-keep-in-touch') ? 'page' : undefined}
+            class:list={[
+              'hidden md:inline-block text-sm font-semibold lowercase transition-colors',
+              currentPath.startsWith('/lets-keep-in-touch') ? 'text-green' : 'text-ink hover:text-green',
+            ]}
+          >
+            contact
+          </a>
+          <a
+            href="/my-account/"
+            aria-current={currentPath.startsWith('/my-account') ? 'page' : undefined}
+            class:list={[
+              'hidden md:inline-flex items-center gap-1.5 text-sm font-semibold lowercase transition-colors',
+              currentPath.startsWith('/my-account') ? 'text-green' : 'text-ink hover:text-green',
+            ]}
+          >
+            <span>account</span>
+            <span
+              id="gg-nav-account-dot"
+              class="hidden w-1.5 h-1.5 rounded-full bg-green"
+              aria-hidden="true"
+            ></span>
+          </a>
+
+          <!-- Noka-style Brand Cart Pill -->
+          <button
+            id="gg-cart-open"
+            type="button"
+            class="inline-flex items-center gap-2 rounded-full bg-green hover:bg-green-hover text-white font-bold text-sm px-4 py-2 transition-colors shadow-xs cursor-pointer"
+          >
+            <span class="sr-only">Open cart (</span>
+            <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+              <path d="M3 6h18" />
+              <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+            <span id="gg-nav-cart-count" class="text-xs font-extrabold">0</span>
+            <span class="sr-only"> items)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Noka-style Full-Width Desktop Mega Menu -->
+      <div
+        id="gg-shop-dropdown"
+        class="hidden absolute left-0 right-0 top-[calc(100%+10px)] rounded-3xl bg-white border border-black/5 shadow-2xl overflow-hidden z-50"
+      >
+        <div class="grid grid-cols-12">
+          <!-- Left Categories Column -->
+          <div class="col-span-4 lg:col-span-3 p-4 sm:p-5 flex flex-col justify-between gap-4 border-r border-line/70 bg-white">
+            <div class="divide-y divide-line/60">
+              {shopCategories.map((cat, idx) => (
+                <a
+                  href={cat.href}
+                  data-mega-cat={cat.key}
+                  class:list={[
+                    'gg-mega-cat flex items-center justify-between rounded-xl px-3 py-3 text-sm font-semibold lowercase transition-colors',
+                    idx === 0 ? 'bg-cream text-forest' : 'text-ink hover:bg-cream hover:text-forest',
+                  ]}
+                >
+                  <span>{cat.label}</span>
+                  <span class="w-6 h-6 rounded-full bg-green text-white grid place-items-center shrink-0">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m9 18 6-6-6-6" />
+                    </svg>
+                  </span>
+                </a>
+              ))}
+            </div>
+
+            <a
+              href="/our-farm/"
+              class="block text-center rounded-full bg-green hover:bg-green-hover text-white font-bold text-xs lowercase py-3 px-4 transition-colors shadow-xs"
+            >
+              visit our kerala farm
+            </a>
+          </div>
+
+          <!-- Right Colorful Product Cards Grid -->
+          <div class="col-span-8 lg:col-span-9 p-5 sm:p-6 bg-white">
+            <div class="grid grid-cols-3 lg:grid-cols-4 gap-3.5 max-h-[380px] overflow-y-auto pr-1">
+              {PRODUCTS.map((product) => (
+                <a
+                  href={`/product/${product.slug}/`}
+                  data-product-keys={getProductMenuKeys(product)}
+                  style={`background-color: ${product.cardBg}`}
+                  class="gg-mega-product group relative flex flex-col items-center justify-between rounded-2xl pt-4 px-3 h-48 overflow-hidden text-center text-white shadow-xs hover:shadow-lg transition-shadow duration-200"
+                >
+                  <div class="relative z-10">
+                    <p class="font-head text-sm font-bold lowercase leading-tight">{product.name}</p>
+                    <p class="text-[11px] font-medium lowercase text-white/90 mt-0.5">{product.benefitTag}</p>
+                  </div>
+                  <img
+                    src={product.image}
+                    alt={product.name}
+                    class="w-32 h-32 object-contain object-bottom translate-y-2 group-hover:-rotate-3 group-hover:scale-105 transition-transform duration-200 pointer-events-none"
+                    loading="lazy"
+                  />
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Noka-style Mega Menu Backdrop -->
+<div
+  id="gg-shop-backdrop"
+  class="fixed inset-0 z-30 bg-black/45 backdrop-blur-[1px] opacity-0 pointer-events-none transition-opacity duration-200 hidden md:block"
+  aria-hidden="true"
+></div>
+
+<!-- Mobile Slide-Over Menu Drawer -->
+<div
+  id="gg-mobile-backdrop"
+  class="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs opacity-0 pointer-events-none transition-opacity duration-300 md:hidden"
+  aria-hidden="true"
+></div>
+
+<aside
+  id="gg-mobile-drawer"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Mobile navigation"
+  class="fixed top-0 left-0 z-50 h-full w-80 max-w-[85vw] bg-white shadow-2xl -translate-x-full transition-transform duration-300 ease-out flex flex-col justify-between p-6 md:hidden"
+>
+  <div class="space-y-6">
+    <div class="flex items-center justify-between">
+      <span class="font-head text-lg font-extrabold lowercase text-forest">grandpa's garden</span>
+      <button
+        id="gg-mobile-menu-close"
+        type="button"
+        aria-label="Close menu"
+        class="w-9 h-9 rounded-full hover:bg-cream grid place-items-center text-ink cursor-pointer"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <nav aria-label="Mobile Menu" class="flex flex-col gap-1">
+      {navLinks.map((link) => (
+        <a
+          href={link.href}
+          class="rounded-2xl px-4 py-3 font-head text-lg font-bold lowercase text-ink hover:bg-cream hover:text-green transition-colors"
+        >
+          {link.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="pt-4 border-t border-line space-y-2.5">
+      <button
+        id="gg-mobile-shop-toggle"
+        type="button"
+        aria-expanded="true"
+        class="w-full flex items-center justify-between rounded-2xl bg-cream px-4 py-2.5 text-sm font-bold lowercase text-forest cursor-pointer"
+      >
+        <span>shop spices</span>
+        <span id="gg-mobile-shop-icon" class="w-6 h-6 rounded-full bg-green text-white flex items-center justify-center transition-transform duration-200 rotate-45 shrink-0" aria-hidden="true">
+          <svg class="w-3 h-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M6 1.5v9M1.5 6h9" />
+          </svg>
+        </span>
+      </button>
+      <div id="gg-mobile-shop-grid" class="grid grid-cols-2 gap-2">
+        {PRODUCTS.map((product) => (
+          <a
+            href={`/product/${product.slug}/`}
+            style={`background-color: ${product.cardBg}`}
+            class="flex flex-col items-center justify-between rounded-2xl pt-3 px-2 h-32 overflow-hidden text-center text-white shadow-xs"
+          >
+            <div>
+              <p class="font-head text-xs font-bold lowercase leading-tight">{product.name}</p>
+              <p class="text-[10px] lowercase text-white/90 mt-0.5">{product.benefitTag}</p>
+            </div>
+            <img
+              src={product.image}
+              alt={product.name}
+              class="w-20 h-20 object-contain object-bottom translate-y-1 pointer-events-none"
+              loading="lazy"
+            />
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <div class="space-y-2.5 pt-6 border-t border-line">
+    <a
+      href="/shop/"
+      class="block text-center rounded-full bg-green hover:bg-green-hover text-white font-bold text-sm lowercase py-3 transition-colors"
+    >
+      shop all spices
+    </a>
+    <a
+      href="/my-account/"
+      class="block text-center rounded-full border border-forest/20 bg-cream text-forest font-bold text-sm lowercase py-3 transition-colors"
+    >
+      my account
+    </a>
+  </div>
+</aside>
+
+<script>
+  // Shop mega-dropdown toggle & Noka-style category filtering
+  const shopBtn = document.getElementById('gg-shop-toggle');
+  const shopDrop = document.getElementById('gg-shop-dropdown');
+  const shopIcon = document.getElementById('gg-shop-toggle-icon');
+  const shopBackdrop = document.getElementById('gg-shop-backdrop');
+  const megaCats = document.querySelectorAll<HTMLAnchorElement>('.gg-mega-cat');
+  const megaProducts = document.querySelectorAll<HTMLAnchorElement>('.gg-mega-product');
+
+  function filterMegaProducts(categoryKey: string) {
+    megaCats.forEach((cat) => {
+      const active = cat.dataset.megaCat === categoryKey;
+      cat.classList.toggle('bg-cream', active);
+      cat.classList.toggle('text-forest', active);
+      cat.classList.toggle('text-ink', !active);
+    });
+    megaProducts.forEach((card) => {
+      const keys = (card.dataset.productKeys || '').split(' ');
+      const show = categoryKey === 'all' || keys.includes(categoryKey);
+      card.classList.toggle('hidden', !show);
+    });
+  }
+
+  megaCats.forEach((cat) => {
+    cat.addEventListener('mouseenter', () => {
+      if (cat.dataset.megaCat) filterMegaProducts(cat.dataset.megaCat);
+    });
+  });
+
+  function setShopOpen(open: boolean) {
+    if (!shopBtn || !shopDrop || !shopIcon) return;
+    shopBtn.setAttribute('aria-expanded', String(open));
+    shopDrop.classList.toggle('hidden', !open);
+    shopBtn.classList.toggle('bg-green', open);
+    shopBtn.classList.toggle('text-white', open);
+    shopBtn.classList.toggle('bg-cream', !open);
+    shopBtn.classList.toggle('hover:bg-sand', !open);
+    shopBtn.classList.toggle('text-ink', !open);
+    shopIcon.classList.toggle('rotate-45', open);
+
+    if (shopBackdrop) {
+      shopBackdrop.classList.toggle('opacity-0', !open);
+      shopBackdrop.classList.toggle('pointer-events-none', !open);
+    }
+    if (open) {
+      filterMegaProducts('all');
+    }
+  }
+
+  shopBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = shopBtn.getAttribute('aria-expanded') === 'true';
+    setShopOpen(!isOpen);
+  });
+
+  shopBackdrop?.addEventListener('click', () => setShopOpen(false));
+
+  document.addEventListener('click', (e) => {
+    if (shopDrop && !shopDrop.contains(e.target as Node) && !shopBtn?.contains(e.target as Node)) {
+      setShopOpen(false);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setShopOpen(false);
+  });
+
+  // Mobile shop product grid accordion
+  const mobileShopToggle = document.getElementById('gg-mobile-shop-toggle');
+  const mobileShopGrid = document.getElementById('gg-mobile-shop-grid');
+  const mobileShopIcon = document.getElementById('gg-mobile-shop-icon');
+
+  mobileShopToggle?.addEventListener('click', () => {
+    if (!mobileShopGrid || !mobileShopIcon) return;
+    const expanded = mobileShopToggle.getAttribute('aria-expanded') === 'true';
+    mobileShopToggle.setAttribute('aria-expanded', String(!expanded));
+    mobileShopGrid.classList.toggle('hidden', expanded);
+    mobileShopIcon.classList.toggle('rotate-45', !expanded);
+  });
+
+  // Mobile drawer toggle
+  const mOpen = document.getElementById('gg-mobile-menu-open');
+  const mClose = document.getElementById('gg-mobile-menu-close');
+  const mDrawer = document.getElementById('gg-mobile-drawer');
+  const mBackdrop = document.getElementById('gg-mobile-backdrop');
+
+  function toggleMobileMenu(open: boolean) {
+    if (!mDrawer || !mBackdrop) return;
+    mDrawer.classList.toggle('-translate-x-full', !open);
+    mBackdrop.classList.toggle('opacity-0', !open);
+    mBackdrop.classList.toggle('pointer-events-none', !open);
+  }
+
+  mOpen?.addEventListener('click', () => toggleMobileMenu(true));
+  mClose?.addEventListener('click', () => toggleMobileMenu(false));
+  mBackdrop?.addEventListener('click', () => toggleMobileMenu(false));
+
+  function syncNavAccountDot() {
+    const dot = document.getElementById('gg-nav-account-dot');
+    if (!dot) return;
+    const isSignedIn = Boolean(localStorage.getItem('medusa_auth_token'));
+    dot.classList.toggle('hidden', !isSignedIn);
+  }
+  syncNavAccountDot();
+  window.addEventListener('gg-auth-changed', syncNavAccountDot);
+</script>

@@ -1,0 +1,185 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FarmOriginSection from '../components/sections/FarmOriginSection.astro';
+import IconStripSection from '../components/sections/IconStripSection.astro';
+import { PAGE_SEO } from '../data/seo';
+import { buildWebPageSchema, buildBreadcrumbSchema } from '../lib/seo';
+
+const schemas = [
+  buildWebPageSchema(
+    {
+      type: 'WebPage',
+      name: PAGE_SEO.ourFarm.title,
+      description: PAGE_SEO.ourFarm.description,
+      path: '/our-farm/',
+    },
+    Astro.site
+  ),
+  buildBreadcrumbSchema(
+    [
+      { name: 'Home', path: '/' },
+      { name: 'Our Farm', path: '/our-farm/' },
+    ],
+    Astro.site
+  ),
+];
+
+const chapters = [
+  {
+    step: '01',
+    title: 'the nutmeg tree',
+    body: "The journey begins with the nutmeg tree — a tropical evergreen flourishing under Kerala's monsoon canopy. Our trees grow beneath natural shade from coconut palms and native flora, with heritage trees over 40 years old.",
+    image: '/images/media/WhatsApp-Image-2026-09-21-at-1.57.38-PM-768x1365.webp',
+    alt: 'Mature nutmeg trees growing under the Malabar forest canopy',
+  },
+  {
+    step: '02',
+    title: 'blossom & fruit',
+    body: 'Delicate cream-colored blossoms transform over months into round pods holding three treasures: the nutmeg seed, bright crimson mace, and the fibrous outer shell. Nothing goes to waste on our grove.',
+    image: '/images/media/nut1-768x1365.webp',
+    alt: 'Ripe nutmeg fruit split open to reveal bright red mace',
+  },
+  {
+    step: '03',
+    title: 'the handpicked harvest',
+    body: 'We pick fruits only at peak ripeness — never too early, never rushed. Each fruit is gathered by hand into woven baskets, continuing the exact rhythm our grandfather practiced 70 years ago.',
+    image: '/images/media/WhatsApp-Image-2026-09-22-at-8.45.30-PM-1-768x1365.webp',
+    alt: 'Hand-harvested Malabar spices at the family farm',
+  },
+  {
+    step: '04',
+    title: 'slow drying & hand-milling',
+    body: 'Seeds and spices are dried naturally to preserve volatile essential oils, then milled in small batches and sealed tight in glass jars so every kitchen experiences full Malabar aroma.',
+    image: '/images/media/nut-768x1365.webp',
+    alt: 'Naturally dried Malabar nutmeg seeds and mace',
+  },
+];
+---
+
+<BaseLayout seo={PAGE_SEO.ourFarm} schemas={schemas}>
+  <!-- 1. Noka-Style Full-Bleed Farm Hero with Curved White Arch -->
+  <section class="relative overflow-hidden bg-forest text-white min-h-[58vh] sm:min-h-[66vh] flex items-center justify-center">
+    <img
+      src="/images/media/WhatsApp-Image-2026-09-21-at-1.57.38-PM-1-768x1365.webp"
+      alt="Shaded spice grove with coconut palms and nutmeg trees in Malabar"
+      class="absolute inset-0 w-full h-full object-cover object-center"
+    />
+    <div class="absolute inset-0 bg-black/40" aria-hidden="true"></div>
+
+    <div class="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 text-center space-y-4 pb-12">
+      <h1 class="noka-display text-4xl sm:text-6xl font-extrabold text-white drop-shadow-sm">
+        where heritage meets the soil
+      </h1>
+      <p class="text-white/90 text-base sm:text-lg max-w-xl mx-auto lowercase leading-relaxed">
+        our malabar farm isn’t just land — it’s 70 years of monsoon seasons, shaded groves, and trees tended by hand.
+      </p>
+    </div>
+
+    <!-- Curved White Bottom Arch -->
+    <div class="absolute bottom-0 left-0 right-0 overflow-hidden leading-none pointer-events-none">
+      <svg viewBox="0 0 1440 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-10 sm:h-14 text-white" preserveAspectRatio="none">
+        <path d="M0 64C480 0 960 0 1440 64H0Z" fill="currentColor" />
+      </svg>
+    </div>
+  </section>
+
+  <!-- 2. High-Contrast Spice-to-Marigold Alternating Farm Chapters -->
+  <section class="py-16 sm:py-24 bg-gradient-to-br from-forest to-green text-white" data-reveal>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-16">
+      <div class="text-center max-w-2xl mx-auto space-y-3">
+        <span class="inline-block rounded-full bg-white/15 text-white text-xs font-bold lowercase px-4 py-1.5">
+          malabar, kerala
+        </span>
+        <h2 class="noka-display text-4xl sm:text-6xl font-extrabold text-white">
+          from blossom to jar
+        </h2>
+        <p class="text-white/85 text-sm sm:text-base lowercase">
+          follow the four seasonal chapters behind every jar of grandpa’s garden spices.
+        </p>
+      </div>
+
+      <div class="space-y-14">
+        {chapters.map((chapter, idx) => (
+          <article class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-14 items-center" data-reveal>
+            <div class:list={[
+              'rounded-3xl overflow-hidden shadow-xl aspect-[4/3] bg-white/10',
+              idx % 2 === 1 ? 'md:order-2' : '',
+            ]}>
+              <img
+                src={chapter.image}
+                alt={chapter.alt}
+                loading="lazy"
+                class="w-full h-full object-cover"
+              />
+            </div>
+            <div class:list={[
+              'space-y-3',
+              idx % 2 === 1 ? 'md:order-1' : '',
+            ]}>
+              <span class="inline-block rounded-full bg-gold text-ink text-xs font-extrabold px-3 py-1">
+                chapter {chapter.step}
+              </span>
+              <h3 class="noka-display text-2xl sm:text-4xl font-extrabold text-white">
+                {chapter.title}
+              </h3>
+              <p class="text-white/90 text-sm sm:text-base leading-relaxed">
+                {chapter.body}
+              </p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Floating Spice Benefits Strip -->
+  <div class="relative overflow-hidden bg-white">
+    <img
+      src="/images/spices/nutmeg.webp"
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      class="hidden lg:block pointer-events-none select-none absolute left-8 top-6 w-20 -rotate-12 opacity-85 drop-shadow-md animate-float-slow"
+    />
+    <img
+      src="/images/spices/cardamom.webp"
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      class="hidden lg:block pointer-events-none select-none absolute right-8 bottom-6 w-20 rotate-12 opacity-85 drop-shadow-md animate-float-slow-rev"
+    />
+    <IconStripSection />
+  </div>
+
+  <!-- 4. Farm Gallery Grid -->
+  <FarmOriginSection />
+
+  <!-- 5. Bottom Rounded Green Shop CTA Card -->
+  <section class="py-10 sm:py-16 bg-white" data-reveal>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="rounded-3xl bg-green text-white p-8 sm:p-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-center shadow-lg overflow-hidden">
+        <div class="md:col-span-4 flex items-center justify-center gap-2">
+          <img src="/images/jars/nutmeg.webp" alt="Nutmeg Powder" loading="lazy" class="h-28 sm:h-32 w-auto object-contain -rotate-6 drop-shadow-lg" />
+          <img src="/images/jars/pepper.webp" alt="Black Pepper Powder" loading="lazy" class="h-32 sm:h-36 w-auto object-contain drop-shadow-xl" />
+          <img src="/images/jars/cardamom.webp" alt="Cardamom Powder" loading="lazy" class="h-28 sm:h-32 w-auto object-contain rotate-6 drop-shadow-lg" />
+        </div>
+        <div class="md:col-span-5 text-center md:text-left space-y-1.5">
+          <h2 class="noka-display text-3xl sm:text-4xl font-extrabold text-white">
+            ready to shop?
+          </h2>
+          <p class="text-white/90 text-sm sm:text-base lowercase">
+            bring home fresh, small-batch spices harvested from our kerala grove.
+          </p>
+        </div>
+        <div class="md:col-span-3 flex justify-center md:justify-end">
+          <a
+            href="/shop/"
+            class="inline-flex items-center justify-center rounded-full bg-white hover:bg-cream text-forest font-extrabold text-sm lowercase px-8 py-3.5 shadow-md transition-transform hover:-translate-y-0.5"
+          >
+            shop now
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

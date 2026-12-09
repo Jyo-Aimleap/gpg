@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { PAGE_SEO } from '../../../data/seo';
+---
+
+<BaseLayout seo={PAGE_SEO.authCallback}>
+  <section class="min-h-[60vh] flex items-center justify-center px-4 py-16 bg-white">
+    <div class="w-full max-w-md rounded-3xl border border-line bg-cream/40 p-8 text-center space-y-4">
+      <h1 id="oauth-cb-title" class="font-head text-2xl font-bold lowercase text-forest">
+        completing google sign-in...
+      </h1>
+      <p id="oauth-cb-status" class="text-sm text-muted">
+        Please wait while we verify your account.
+      </p>
+      <a
+        id="oauth-cb-back"
+        href="/my-account/"
+        class="hidden inline-flex items-center justify-center rounded-full bg-green hover:bg-green-hover text-white font-bold text-sm lowercase px-6 py-3 transition-colors"
+      >
+        back to sign in
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { medusa } from '../../../lib/medusa';
+
+  const titleEl = document.getElementById('oauth-cb-title');
+  const statusEl = document.getElementById('oauth-cb-status');
+  const backEl = document.getElementById('oauth-cb-back');
+
+  function showFailure(message: string) {
+    if (titleEl) titleEl.textContent = 'google sign-in failed';
+    if (statusEl) statusEl.textContent = message;
+    backEl?.classList.remove('hidden');
+  }
+
+  async function handleCallback() {
+    const params = Object.fromEntries(new URLSearchParams(window.location.search));
+    if (params.error) {
+      showFailure(params.error_description || params.error);
+      return;
+    }
+
+    try {
+      const token = await medusa.auth.callback('customer', 'google', params);
+      if (typeof token !== 'string' || !token) {
+        throw new Error('No authentication token returned.');
+      }
+      localStorage.setItem('medusa_auth_token', token);
+      window.dispatchEvent(new CustomEvent('gg-auth-changed'));
+      window.location.replace('/my-account/');
+    } catch (err: any) {
+      localStorage.removeItem('gg_pending_sign_in_method');
+      showFailure(err?.message || 'Could not complete Google sign-in.');
+    }
+  }
+
+  handleCallback();
+</script>

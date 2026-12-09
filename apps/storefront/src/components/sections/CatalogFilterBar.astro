@@ -1,0 +1,57 @@
+---
+import { TAG_LABELS } from '../../data/products';
+
+interface Props {
+  count: number;
+  activeCategory?: string;
+  activeTag?: string;
+}
+
+const { count, activeCategory, activeTag } = Astro.props;
+const isAll = !activeCategory && !activeTag;
+const noun = count === 1 ? 'spice' : 'spices';
+---
+
+<div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-line">
+  <p class="text-sm font-medium text-muted lowercase">
+    showing {count} {noun}
+  </p>
+  <div class="flex flex-wrap gap-2">
+    <a
+      href="/shop/"
+      class:list={[
+        'rounded-full px-4 py-1.5 text-xs font-bold lowercase transition-colors',
+        isAll
+          ? 'bg-green text-white hover:bg-green-hover'
+          : 'border border-line bg-cream/60 font-semibold text-forest hover:bg-sand',
+      ]}
+    >
+      all spices
+    </a>
+    <a
+      href="/product-category/spice-powders/"
+      class:list={[
+        'rounded-full px-4 py-1.5 text-xs font-bold lowercase transition-colors',
+        activeCategory === 'spice-powders'
+          ? 'bg-green text-white hover:bg-green-hover'
+          : 'border border-line bg-cream/60 font-semibold text-forest hover:bg-sand',
+      ]}
+    >
+      spice powders
+    </a>
+    {Object.entries(TAG_LABELS).map(([slug, label]) => (
+      <a
+        href={`/product-tag/${slug}/`}
+        aria-current={activeTag === slug ? 'page' : undefined}
+        class:list={[
+          'rounded-full px-4 py-1.5 text-xs lowercase transition-colors',
+          activeTag === slug
+            ? 'bg-green text-white font-bold hover:bg-green-hover'
+            : 'border border-line bg-cream/60 font-semibold text-forest hover:bg-sand',
+        ]}
+      >
+        {label}
+      </a>
+    ))}
+  </div>
+</div>

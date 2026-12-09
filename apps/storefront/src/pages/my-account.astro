@@ -1,0 +1,670 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PAGE_SEO } from '../data/seo';
+---
+
+<BaseLayout seo={PAGE_SEO.myAccount}>
+  <section class="relative overflow-hidden min-h-[75vh] flex items-center justify-center px-4 sm:px-6 py-14 sm:py-20 bg-white">
+    <!-- Noka-style Floating Botanical / Spice Accents with Depth (desktop) -->
+    <div class="hidden md:block pointer-events-none select-none absolute inset-0 max-w-7xl mx-auto" aria-hidden="true">
+      <!-- Left Upper (Foreground) -->
+      <img
+        src="/images/spices/cardamom.webp"
+        alt=""
+        class="absolute left-5 lg:left-14 xl:left-20 top-12 w-28 lg:w-36 xl:w-40 -rotate-12 opacity-95 drop-shadow-[0_18px_24px_rgba(0,0,0,0.16)] animate-float-slow"
+        loading="lazy"
+      />
+      <!-- Left Mid (Background depth copy) -->
+      <img
+        src="/images/spices/pepper.webp"
+        alt=""
+        class="absolute left-20 lg:left-40 xl:left-56 top-48 w-16 lg:w-20 rotate-45 -scale-x-100 opacity-70 blur-[1.5px] drop-shadow-md animate-float-slow-rev"
+        style="animation-delay: 0.9s;"
+        loading="lazy"
+      />
+      <!-- Left Lower (Foreground) -->
+      <img
+        src="/images/spices/nutmeg.webp"
+        alt=""
+        class="absolute left-6 lg:left-16 xl:left-24 bottom-12 w-28 lg:w-36 rotate-12 opacity-90 drop-shadow-[0_18px_24px_rgba(0,0,0,0.16)] animate-float-slow"
+        style="animation-delay: 1.7s;"
+        loading="lazy"
+      />
+
+      <!-- Right Upper (Background depth copy, flipped perspective) -->
+      <img
+        src="/images/spices/cardamom.webp"
+        alt=""
+        class="absolute right-16 lg:right-36 xl:right-52 top-14 w-20 lg:w-24 rotate-[28deg] -scale-x-100 opacity-75 blur-[1.5px] drop-shadow-md animate-float-slow-rev"
+        style="animation-delay: 0.4s;"
+        loading="lazy"
+      />
+      <!-- Right Mid (Foreground) -->
+      <img
+        src="/images/spices/pepper.webp"
+        alt=""
+        class="absolute right-5 lg:right-12 xl:right-20 top-40 w-28 lg:w-36 xl:w-40 rotate-12 opacity-95 drop-shadow-[0_18px_24px_rgba(0,0,0,0.16)] animate-float-slow"
+        style="animation-delay: 1.2s;"
+        loading="lazy"
+      />
+      <!-- Right Lower (Mid-ground depth copy, flipped perspective) -->
+      <img
+        src="/images/spices/nutmeg.webp"
+        alt=""
+        class="absolute right-10 lg:right-24 xl:right-36 bottom-12 w-24 lg:w-28 -rotate-[24deg] -scale-x-100 opacity-85 blur-[0.5px] drop-shadow-lg animate-float-slow-rev"
+        style="animation-delay: 2.1s;"
+        loading="lazy"
+      />
+    </div>
+
+    <div class="relative z-10 w-full max-w-md mx-auto space-y-6">
+      <div class="text-center space-y-2">
+        <h1 id="account-heading" class="font-head text-3xl sm:text-4xl font-bold lowercase text-forest">
+          log in
+        </h1>
+        <p id="account-subtitle" class="text-sm text-muted">
+          sign in to view your orders and saved details
+        </p>
+      </div>
+
+      <div id="account-error" class="hidden rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs sm:text-sm text-red-700 text-center"></div>
+
+      <!-- Signed-In Profile View -->
+      <div id="account-profile" class="hidden rounded-3xl border border-line bg-white p-6 sm:p-8 space-y-6 shadow-sm">
+        <div class="flex items-center justify-between gap-4 border-b border-line pb-4">
+          <div class="min-w-0">
+            <p id="profile-name" class="font-head text-lg font-bold text-forest truncate"></p>
+            <p id="profile-email" class="text-xs text-muted truncate"></p>
+          </div>
+          <button
+            id="account-logout"
+            type="button"
+            class="shrink-0 rounded-full border border-forest/25 px-4 py-1.5 text-xs font-semibold lowercase text-forest hover:bg-cream transition-colors cursor-pointer"
+          >
+            sign out
+          </button>
+        </div>
+        <div class="space-y-3">
+          <h2 class="font-head text-xs font-bold uppercase tracking-wider text-muted">Recent Orders</h2>
+          <div id="account-orders" class="space-y-2.5 text-sm text-muted">Loading orders...</div>
+        </div>
+      </div>
+
+      <!-- Auth Container -->
+      <div id="account-auth" class="space-y-5">
+        <!-- ─── Employee-Portal-Style Quick Sign-In View (Remember Last Google Login) ─── -->
+        <div id="quick-signin-view" class="hidden space-y-5">
+          <button
+            id="quick-signin-btn"
+            type="button"
+            class="group relative flex w-full items-center justify-between rounded-2xl border border-line bg-white hover:bg-cream hover:border-forest/35 p-4 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-green focus:ring-offset-2 cursor-pointer shadow-xs"
+          >
+            <div class="flex items-center gap-3 min-w-0 mr-3">
+              <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+              </svg>
+              <span id="quick-signin-email" class="truncate text-sm font-semibold text-forest"></span>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="inline-flex items-center rounded-full bg-green/10 border border-green/25 px-2.5 py-0.5 text-[11px] font-semibold text-green">
+                Last used
+              </span>
+              <svg class="h-4 w-4 text-muted group-hover:text-forest group-hover:translate-x-0.5 transition-all" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </div>
+          </button>
+
+          <div class="relative flex items-center py-1">
+            <div class="flex-grow border-t border-line"></div>
+            <span class="shrink mx-3 text-xs text-muted lowercase">or</span>
+            <div class="flex-grow border-t border-line"></div>
+          </div>
+
+          <div class="flex flex-col items-center gap-2.5 text-center">
+            <button
+              id="switch-to-password-btn"
+              type="button"
+              class="text-sm font-semibold lowercase text-forest hover:text-green underline underline-offset-4 transition-colors cursor-pointer"
+            >
+              sign in with password
+            </button>
+            <button
+              id="quick-another-google-btn"
+              type="button"
+              class="text-xs font-medium lowercase text-muted hover:text-forest transition-colors cursor-pointer"
+            >
+              use another google account
+            </button>
+          </div>
+        </div>
+
+        <!-- ─── Standard Login View (Noka-Style) ─── -->
+        <div id="standard-login-view" class="space-y-5">
+          <div id="back-to-quick-wrap" class="hidden">
+            <button
+              id="back-to-quick-btn"
+              type="button"
+              class="inline-flex items-center gap-1 text-xs font-semibold lowercase text-muted hover:text-forest hover:underline transition-colors cursor-pointer"
+            >
+              ← back to quick sign in
+            </button>
+          </div>
+
+          <form id="account-form" class="space-y-4">
+            <div>
+              <label for="account-email" class="sr-only">Email</label>
+              <input
+                id="account-email"
+                type="email"
+                required
+                autocomplete="email"
+                placeholder="Email"
+                class="w-full rounded-xl border border-line bg-white px-4 py-3.5 text-sm text-ink placeholder:text-muted focus:border-green focus:outline-none transition-colors"
+              />
+            </div>
+
+            <div class="relative">
+              <label for="account-password" class="sr-only">Password</label>
+              <input
+                id="account-password"
+                type="password"
+                required
+                autocomplete="current-password"
+                placeholder="Password"
+                class="w-full rounded-xl border border-line bg-white px-4 py-3.5 pr-11 text-sm text-ink placeholder:text-muted focus:border-green focus:outline-none transition-colors"
+              />
+              <button
+                type="button"
+                data-toggle-password="account-password"
+                aria-label="Toggle password visibility"
+                class="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted hover:text-forest cursor-pointer"
+              >
+                <svg class="w-4 h-4 eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <svg class="w-4 h-4 eye-closed hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                  <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                  <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                  <line x1="2" x2="22" y1="2" y2="22" />
+                </svg>
+              </button>
+            </div>
+
+            <button
+              id="account-submit"
+              type="submit"
+              class="w-full rounded-full bg-green hover:bg-green-hover text-white font-bold text-sm lowercase py-3.5 transition-colors cursor-pointer shadow-xs"
+            >
+              log in
+            </button>
+          </form>
+
+          <div id="google-onetap-container" class="hidden space-y-4">
+            <div class="relative flex items-center">
+              <div class="flex-grow border-t border-line"></div>
+              <span class="shrink mx-3 text-xs text-muted lowercase">or continue with</span>
+              <div class="flex-grow border-t border-line"></div>
+            </div>
+            <button
+              id="google-oauth-btn"
+              type="button"
+              class="w-full inline-flex items-center justify-center gap-2.5 rounded-full border border-line bg-white hover:bg-cream text-forest font-semibold text-sm lowercase py-3 px-4 transition-colors cursor-pointer"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+              </svg>
+              continue with google
+            </button>
+          </div>
+
+          <!-- Noka-style secondary links -->
+          <div class="pt-2 flex flex-col items-center gap-3 text-sm text-ink">
+            <button
+              id="show-register-btn"
+              type="button"
+              class="lowercase hover:text-green transition-colors cursor-pointer"
+            >
+              register for an account
+            </button>
+            <div class="w-36 border-t border-line"></div>
+            <p class="text-xs text-muted lowercase">
+              need help? <a href="/lets-keep-in-touch/" class="underline underline-offset-4 hover:text-green">contact support</a>
+            </p>
+          </div>
+        </div>
+
+        <!-- ─── Registration View (Noka-Style) ─── -->
+        <div id="register-view" class="hidden space-y-5">
+          <form id="register-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="reg-first-name" class="sr-only">First name</label>
+                <input
+                  id="reg-first-name"
+                  type="text"
+                  required
+                  autocomplete="given-name"
+                  placeholder="First name"
+                  class="w-full rounded-xl border border-line bg-white px-4 py-3.5 text-sm text-ink placeholder:text-muted focus:border-green focus:outline-none transition-colors"
+                />
+              </div>
+              <div>
+                <label for="reg-last-name" class="sr-only">Last name</label>
+                <input
+                  id="reg-last-name"
+                  type="text"
+                  required
+                  autocomplete="family-name"
+                  placeholder="Last name"
+                  class="w-full rounded-xl border border-line bg-white px-4 py-3.5 text-sm text-ink placeholder:text-muted focus:border-green focus:outline-none transition-colors"
+                />
+              </div>
+            </div>
+            <div>
+              <label for="reg-email" class="sr-only">Email</label>
+              <input
+                id="reg-email"
+                type="email"
+                required
+                autocomplete="email"
+                placeholder="Email"
+                class="w-full rounded-xl border border-line bg-white px-4 py-3.5 text-sm text-ink placeholder:text-muted focus:border-green focus:outline-none transition-colors"
+              />
+            </div>
+            <div class="relative">
+              <label for="reg-password" class="sr-only">Password</label>
+              <input
+                id="reg-password"
+                type="password"
+                required
+                minlength="6"
+                autocomplete="new-password"
+                placeholder="Password"
+                class="w-full rounded-xl border border-line bg-white px-4 py-3.5 pr-11 text-sm text-ink placeholder:text-muted focus:border-green focus:outline-none transition-colors"
+              />
+              <button
+                type="button"
+                data-toggle-password="reg-password"
+                aria-label="Toggle password visibility"
+                class="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted hover:text-forest cursor-pointer"
+              >
+                <svg class="w-4 h-4 eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <svg class="w-4 h-4 eye-closed hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                  <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                  <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                  <line x1="2" x2="22" y1="2" y2="22" />
+                </svg>
+              </button>
+            </div>
+            <button
+              id="register-submit"
+              type="submit"
+              class="w-full rounded-full bg-green hover:bg-green-hover text-white font-bold text-sm lowercase py-3.5 transition-colors cursor-pointer shadow-xs"
+            >
+              create
+            </button>
+          </form>
+
+          <div class="pt-2 text-center">
+            <button
+              id="back-to-login-from-reg"
+              type="button"
+              class="text-sm lowercase text-ink underline underline-offset-4 hover:text-green transition-colors cursor-pointer"
+            >
+              or login here
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { GOOGLE_CLIENT_ID, MEDUSA_BACKEND_URL, medusa } from '../lib/medusa';
+
+  const TOKEN_KEY = 'medusa_auth_token';
+  const LAST_METHOD_KEY = 'gg_last_sign_in_method';
+  const LAST_EMAIL_KEY = 'gg_last_sign_in_email';
+  const PENDING_METHOD_KEY = 'gg_pending_sign_in_method';
+
+  const headingEl = document.getElementById('account-heading');
+  const subtitleEl = document.getElementById('account-subtitle');
+  const authBox = document.getElementById('account-auth');
+  const profileBox = document.getElementById('account-profile');
+  const errorBox = document.getElementById('account-error');
+
+  const quickView = document.getElementById('quick-signin-view');
+  const quickEmailEl = document.getElementById('quick-signin-email');
+  const quickSignInBtn = document.getElementById('quick-signin-btn');
+  const quickAnotherGoogleBtn = document.getElementById('quick-another-google-btn');
+  const switchToPasswordBtn = document.getElementById('switch-to-password-btn');
+  const backToQuickWrap = document.getElementById('back-to-quick-wrap');
+  const backToQuickBtn = document.getElementById('back-to-quick-btn');
+
+  const standardView = document.getElementById('standard-login-view');
+  const registerView = document.getElementById('register-view');
+
+  const profileName = document.getElementById('profile-name');
+  const profileEmail = document.getElementById('profile-email');
+  const ordersBox = document.getElementById('account-orders');
+  const googleBox = document.getElementById('google-onetap-container');
+  const googleBtn = document.getElementById('google-oauth-btn');
+
+  const emailInput = document.getElementById('account-email') as HTMLInputElement | null;
+  const passwordInput = document.getElementById('account-password') as HTMLInputElement | null;
+  const formEl = document.getElementById('account-form') as HTMLFormElement | null;
+  const submitBtn = document.getElementById('account-submit') as HTMLButtonElement | null;
+
+  const registerForm = document.getElementById('register-form') as HTMLFormElement | null;
+  const registerSubmit = document.getElementById('register-submit') as HTMLButtonElement | null;
+
+  type AuthViewMode = 'quick' | 'login' | 'register' | 'profile';
+  let forcePasswordForm = false;
+
+  function showError(msg: string) {
+    if (!errorBox) return;
+    errorBox.textContent = msg;
+    errorBox.classList.remove('hidden');
+  }
+
+  function clearMessages() {
+    errorBox?.classList.add('hidden');
+  }
+
+  function saveLastLogin(method: 'google' | 'password', email: string) {
+    if (!email) return;
+    localStorage.setItem(LAST_METHOD_KEY, method);
+    localStorage.setItem(LAST_EMAIL_KEY, email);
+  }
+
+  function canUseQuickSignIn() {
+    const savedMethod = localStorage.getItem(LAST_METHOD_KEY);
+    const savedEmail = localStorage.getItem(LAST_EMAIL_KEY);
+    return Boolean(GOOGLE_CLIENT_ID && savedMethod === 'google' && savedEmail);
+  }
+
+  function setView(mode: AuthViewMode) {
+    clearMessages();
+    const isProfile = mode === 'profile';
+    authBox?.classList.toggle('hidden', isProfile);
+    profileBox?.classList.toggle('hidden', !isProfile);
+
+    quickView?.classList.toggle('hidden', mode !== 'quick');
+    standardView?.classList.toggle('hidden', mode !== 'login');
+    registerView?.classList.toggle('hidden', mode !== 'register');
+
+    if (mode === 'quick') {
+      const savedEmail = localStorage.getItem(LAST_EMAIL_KEY) || '';
+      if (quickEmailEl) quickEmailEl.textContent = savedEmail;
+      if (headingEl) headingEl.textContent = 'sign in to your account';
+      if (subtitleEl) subtitleEl.textContent = 'quick sign in with your connected account';
+    } else if (mode === 'login') {
+      const savedMethod = localStorage.getItem(LAST_METHOD_KEY);
+      const savedEmail = localStorage.getItem(LAST_EMAIL_KEY) || '';
+      if (emailInput && !emailInput.value && savedEmail && savedMethod === 'password') {
+        emailInput.value = savedEmail;
+      }
+      backToQuickWrap?.classList.toggle('hidden', !canUseQuickSignIn());
+      if (headingEl) headingEl.textContent = 'log in';
+      if (subtitleEl) subtitleEl.textContent = 'sign in to view your orders and saved details';
+    } else if (mode === 'register') {
+      if (headingEl) headingEl.textContent = 'create an account';
+      if (subtitleEl) subtitleEl.textContent = 'join grandpa’s garden for faster checkout and order tracking';
+    } else if (mode === 'profile') {
+      if (headingEl) headingEl.textContent = 'my account';
+      if (subtitleEl) subtitleEl.textContent = 'manage your profile and recent orders';
+    }
+  }
+
+  function renderInitialAuthView() {
+    if (GOOGLE_CLIENT_ID) {
+      googleBox?.classList.remove('hidden');
+    }
+    if (canUseQuickSignIn() && !forcePasswordForm) {
+      setView('quick');
+    } else {
+      setView('login');
+    }
+  }
+
+  // Password visibility toggles
+  document.querySelectorAll<HTMLButtonElement>('[data-toggle-password]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.dataset.togglePassword;
+      if (!targetId) return;
+      const input = document.getElementById(targetId) as HTMLInputElement | null;
+      if (!input) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.querySelector('.eye-open')?.classList.toggle('hidden', show);
+      btn.querySelector('.eye-closed')?.classList.toggle('hidden', !show);
+    });
+  });
+
+  async function loadProfile() {
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token) return false;
+
+    try {
+      await medusa.client.setToken(token);
+      const { customer } = await medusa.store.customer.retrieve();
+
+      const pendingMethod = localStorage.getItem(PENDING_METHOD_KEY);
+      if (pendingMethod === 'google' && customer.email) {
+        saveLastLogin('google', customer.email);
+        localStorage.removeItem(PENDING_METHOD_KEY);
+      }
+
+      setView('profile');
+      window.dispatchEvent(new CustomEvent('gg-auth-changed'));
+
+      if (profileName) {
+        const fullName = [customer.first_name, customer.last_name].filter(Boolean).join(' ');
+        profileName.textContent = fullName || customer.email;
+      }
+      if (profileEmail) profileEmail.textContent = customer.email;
+
+      const { orders } = await medusa.store.order.list({ limit: 10 });
+      if (ordersBox) {
+        if (!orders || orders.length === 0) {
+          ordersBox.innerHTML = '<p>No orders yet.</p>';
+        } else {
+          ordersBox.innerHTML = orders
+            .map(
+              (o: any) => `
+              <div class="flex items-center justify-between rounded-xl border border-line px-4 py-3">
+                <div>
+                  <p class="font-semibold text-forest">Order #${o.display_id ?? o.id}</p>
+                  <p class="text-xs text-muted">${new Date(o.created_at).toLocaleDateString()}</p>
+                </div>
+                <span class="font-semibold text-forest uppercase text-xs">${o.status}</span>
+              </div>`
+            )
+            .join('');
+        }
+      }
+      return true;
+    } catch {
+      localStorage.removeItem(TOKEN_KEY);
+      window.dispatchEvent(new CustomEvent('gg-auth-changed'));
+      return false;
+    }
+  }
+
+  async function startGoogleOAuth(loginHint?: string) {
+    clearMessages();
+    try {
+      localStorage.setItem(PENDING_METHOD_KEY, 'google');
+      const extra = loginHint ? { login_hint: loginHint } : {};
+      const result = await medusa.auth.login('customer', 'google', extra);
+      if (typeof result === 'string') {
+        localStorage.setItem(TOKEN_KEY, result);
+        await loadProfile();
+      } else if (result && 'location' in result && result.location) {
+        window.location.href = result.location;
+      }
+    } catch (err: any) {
+      localStorage.removeItem(PENDING_METHOD_KEY);
+      showError(err?.message || 'Could not start Google sign-in.');
+    }
+  }
+
+  function initGoogleOneTap() {
+    if (!GOOGLE_CLIENT_ID) return;
+    googleBox?.classList.remove('hidden');
+
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.onload = () => {
+      const gsi = (window as any).google?.accounts?.id;
+      if (!gsi) return;
+      gsi.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        auto_select: true,
+        callback: async (response: { credential: string }) => {
+          clearMessages();
+          try {
+            const res = await fetch(`${MEDUSA_BACKEND_URL}/store/auth/google/one-tap`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ credential: response.credential }),
+            });
+            const data = await res.json();
+            if (!res.ok || !data.token) {
+              throw new Error(data.message || 'Google sign-in failed.');
+            }
+            localStorage.setItem(TOKEN_KEY, data.token);
+            localStorage.setItem(PENDING_METHOD_KEY, 'google');
+            await loadProfile();
+          } catch (err: any) {
+            showError(err?.message || 'Google automatic sign-in failed.');
+          }
+        },
+      });
+      gsi.prompt();
+    };
+    document.head.appendChild(script);
+  }
+
+  // Quick Sign-In & View Switchers
+  quickSignInBtn?.addEventListener('click', () => {
+    const savedEmail = localStorage.getItem(LAST_EMAIL_KEY) || undefined;
+    startGoogleOAuth(savedEmail);
+  });
+
+  quickAnotherGoogleBtn?.addEventListener('click', () => {
+    startGoogleOAuth();
+  });
+
+  switchToPasswordBtn?.addEventListener('click', () => {
+    forcePasswordForm = true;
+    setView('login');
+  });
+
+  backToQuickBtn?.addEventListener('click', () => {
+    forcePasswordForm = false;
+    setView('quick');
+  });
+
+  googleBtn?.addEventListener('click', () => startGoogleOAuth());
+
+  document.getElementById('show-register-btn')?.addEventListener('click', () => setView('register'));
+  document.getElementById('back-to-login-from-reg')?.addEventListener('click', () => setView('login'));
+
+  // Email/Password Login
+  formEl?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearMessages();
+    const email = emailInput?.value.trim() || '';
+    const password = passwordInput?.value || '';
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'signing in...';
+    }
+
+    try {
+      const token = await medusa.auth.login('customer', 'emailpass', { email, password });
+      if (typeof token === 'string') {
+        localStorage.setItem(TOKEN_KEY, token);
+        saveLastLogin('password', email);
+        await loadProfile();
+      }
+    } catch (err: any) {
+      showError(err?.message || 'Invalid email or password.');
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'log in';
+      }
+    }
+  });
+
+  // Registration
+  registerForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearMessages();
+    const first_name = (document.getElementById('reg-first-name') as HTMLInputElement).value.trim();
+    const last_name = (document.getElementById('reg-last-name') as HTMLInputElement).value.trim();
+    const email = (document.getElementById('reg-email') as HTMLInputElement).value.trim();
+    const password = (document.getElementById('reg-password') as HTMLInputElement).value;
+
+    if (registerSubmit) {
+      registerSubmit.disabled = true;
+      registerSubmit.textContent = 'creating account...';
+    }
+
+    try {
+      const token = await medusa.auth.register('customer', 'emailpass', { email, password });
+      if (typeof token === 'string') {
+        localStorage.setItem(TOKEN_KEY, token);
+        await medusa.client.setToken(token);
+        await medusa.store.customer.create({ email, first_name, last_name });
+        saveLastLogin('password', email);
+        await loadProfile();
+      }
+    } catch (err: any) {
+      showError(err?.message || 'Could not create account. Please try again.');
+    } finally {
+      if (registerSubmit) {
+        registerSubmit.disabled = false;
+        registerSubmit.textContent = 'create';
+      }
+    }
+  });
+
+  // Sign Out (intentionally preserves gg_last_sign_in_method & gg_last_sign_in_email)
+  document.getElementById('account-logout')?.addEventListener('click', () => {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(PENDING_METHOD_KEY);
+    if (passwordInput) passwordInput.value = '';
+    forcePasswordForm = false;
+    window.dispatchEvent(new CustomEvent('gg-auth-changed'));
+    renderInitialAuthView();
+  });
+
+  loadProfile().then((signedIn) => {
+    if (!signedIn) {
+      renderInitialAuthView();
+      initGoogleOneTap();
+    }
+  });
+</script>
