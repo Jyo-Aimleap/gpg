@@ -337,7 +337,7 @@ import { PAGE_SEO } from '../data/seo';
 </BaseLayout>
 
 <script>
-  import { GOOGLE_CLIENT_ID, MEDUSA_BACKEND_URL, medusa } from '../lib/medusa';
+  import { GOOGLE_CLIENT_ID, MEDUSA_BACKEND_URL, MEDUSA_PUBLISHABLE_KEY, medusa } from '../lib/medusa';
 
   const TOKEN_KEY = 'medusa_auth_token';
   const LAST_METHOD_KEY = 'gg_last_sign_in_method';
@@ -544,7 +544,10 @@ import { PAGE_SEO } from '../data/seo';
           try {
             const res = await fetch(`${MEDUSA_BACKEND_URL}/store/auth/google/one-tap`, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: {
+                'Content-Type': 'application/json',
+                ...(MEDUSA_PUBLISHABLE_KEY ? { 'x-publishable-api-key': MEDUSA_PUBLISHABLE_KEY } : {}),
+              },
               body: JSON.stringify({ credential: response.credential }),
             });
             const data = await res.json();
