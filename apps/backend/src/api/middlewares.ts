@@ -37,7 +37,8 @@ async function serveBucketMedia(
     return next()
   }
 
-  const rawPath = req.path.replace(/^\/media\/+/, "")
+  const requestPath = (req.originalUrl || req.url || req.path || "").split("?")[0]
+  const rawPath = requestPath.replace(/^\/+media\/+/, "").replace(/^\/+/, "")
   let key: string
   try {
     key = decodeURIComponent(rawPath)
@@ -45,7 +46,7 @@ async function serveBucketMedia(
     return res.status(400).json({ message: "Invalid media key." })
   }
 
-  if (!key || key.includes("..") || key.startsWith("/")) {
+  if (!key || key.includes("..")) {
     return res.status(400).json({ message: "Invalid media key." })
   }
 
