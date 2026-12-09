@@ -52,7 +52,7 @@ Store supported currencies: `inr` (default), `usd`, `eur`, `gbp`, `aed`, `aud`.
 
 - **Public Media Route (`apps/backend/src/api/middlewares.ts`)**: `GET /media/*` streams objects from `Modules.FILE` (`getDownloadStream`) with `Cache-Control: public, max-age=31536000, immutable` so private Railway Storage Buckets work cleanly with `<img>`, `og:image`, Google Shopping crawlers, and Cloudflare Edge CDN.
 - **Bucket Migration Script (`apps/backend/src/scripts/upload-media-to-bucket.ts`)**: Idempotent `medusa exec ./src/scripts/upload-media-to-bucket.ts` uploads `jars/*.webp` and `spices/*.webp` and attaches `thumbnail`, `images`, and `metadata.accent_image` to each product.
-- **Storefront Rebuild Subscriber (`apps/backend/src/subscribers/storefront-rebuild.ts`)**: Listens to `product.*` and `product-category.*` events and `POST`s to `STOREFRONT_DEPLOY_HOOK_URL` (15s debounce, no-op if unset).
+- **Storefront Rebuild Subscriber (`apps/backend/src/subscribers/storefront-rebuild.ts`)**: Listens to `product.*` and `product-category.*` events and triggers a storefront rebuild (15s debounce) via `STOREFRONT_DEPLOY_HOOK_URL` or Railway GraphQL (`RAILWAY_PROJECT_TOKEN` + `RAILWAY_STOREFRONT_SERVICE_ID` + `RAILWAY_ENVIRONMENT_ID`).
 
 ---
 
