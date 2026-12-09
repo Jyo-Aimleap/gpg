@@ -9,7 +9,18 @@
 
 ## Shared Customer Provisioning Helper
 - **File**: `apps/backend/src/lib/ensure-google-customer.ts`
-- **Behavior**: Looks up an existing customer by `email` via `Modules.CUSTOMER`. If none exists, runs `createCustomerAccountWorkflow` with `has_account: true`, `first_name`, `last_name`, and links `authIdentityId`.
+- **Behavior**: Normalizes `email` (`trim().toLowerCase()`) and looks up an existing customer by `email` via `Modules.CUSTOMER`. If none exists, runs `createCustomerAccountWorkflow` with `has_account: true`, `first_name`, `last_name`, and links `authIdentityId`.
+
+---
+
+## Account Convergence & Phone Uniqueness
+- **Email/Password → Google**: `ensureGoogleCustomer` links the Google `AuthIdentity` to the existing `Customer` (`has_account: true`).
+- **Google → Email/Password**:
+  - `POST /store/auth/check-methods` (`apps/backend/src/api/store/auth/check-methods/route.ts`): Accepts `{ email }`, returns `{ has_google, has_password }` for `has_account: true` customers so failed email/password logins on Google-only accounts prompt the user to sign in with Google and set a password.
+  - `GET` & `POST /store/customers/me/password` (`apps/backend/src/api/store/customers/me/password/route.ts`): Authenticated customer route that lists linked providers (`has_password`, `providers`) and lets a signed-in Google user attach an `emailpass` identity (or change an existing password after verifying `current_password`).
+- **OTP-Ready Mobile Number Uniqueness**:
+  - `apps/backend/src/lib/normalize-phone.ts`: Normalizes phone numbers to E.164 (defaulting 10-digit Indian numbers to `+91`).
+  - `apps/backend/src/workflows/hooks/customer-phone-unique.ts`: Hooks into `updateCustomersWorkflow.hooks.customersUpdated` to normalize `phone` and enforce uniqueness across `has_account: true` customers.
 
 ---
 

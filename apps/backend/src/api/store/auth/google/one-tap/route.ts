@@ -44,7 +44,8 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       audience: clientId,
     })
     payload = ticket.getPayload()
-  } catch {
+  } catch (err) {
+    console.error("[google-one-tap] verifyIdToken failed:", err)
     return res.status(401).json({
       message: "Invalid or expired Google ID token.",
     })
@@ -56,10 +57,11 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     })
   }
 
+  const normalizedEmail = payload.email.trim().toLowerCase()
   const authModuleService = req.scope.resolve(Modules.AUTH)
   const existingIdentities = await authModuleService.listAuthIdentities({
     provider_identities: {
-      entity_id: payload.email,
+      entity_id: normalizedEmail,
       provider: "google",
     },
   })
@@ -69,10 +71,10 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     authIdentity = await authModuleService.createAuthIdentities({
       provider_identities: [
         {
-          entity_id: payload.email,
+          entity_id: normalizedEmail,
           provider: "google",
           user_metadata: {
-            email: payload.email,
+            email: normalizedEmail,
             given_name: payload.given_name ?? "",
             family_name: payload.family_name ?? "",
             sub: payload.sub ?? "",
@@ -85,7 +87,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   const customer = await ensureGoogleCustomer({
     container: req.scope,
     authIdentityId: authIdentity.id,
-    email: payload.email,
+    email: normalizedEmail,
     firstName: payload.given_name ?? "",
     lastName: payload.family_name ?? "",
   })

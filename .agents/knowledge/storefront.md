@@ -17,7 +17,8 @@
   - Noka-inspired centered login, registration (`medusa.auth.register` + `medusa.store.customer.create`), and password reset (`medusa.auth.resetPassword`) views framed by floating spice assets.
   - Supports `emailpass` login, Google OAuth2 redirect (`medusa.auth.login('customer', 'google', ...)`), and silent Google One Tap (`POST /store/auth/google/one-tap` when `PUBLIC_GOOGLE_CLIENT_ID` is set).
   - **Remember Last Login / Quick Sign-In**: Persists `gg_last_sign_in_method` (`'google'` | `'password'`) and `gg_last_sign_in_email` in `localStorage` across sign-outs. When the last method was `'google'` (and `PUBLIC_GOOGLE_CLIENT_ID` is set), displays a 1-click Quick Sign-In card with a `"Last used"` badge and a toggle to password login; when `'password'`, pre-fills the email input.
-  - Displays customer profile and recent orders (`medusa.store.order.list`).
+  - **Login/Registration Convergence**: On failed `emailpass` login, calls `POST /store/auth/check-methods` to detect Google-only accounts and offer a 1-click Google Sign-In prompt; on duplicate-email registration, guides the user to sign in with Google or their existing password.
+  - **Account Management**: Signed-in view supports editing Profile Details (`first_name`, `last_name`, normalized `phone` via `medusa.store.customer.update`), Saved Addresses (`listAddress`, `createAddress`, `updateAddress`, `deleteAddress`, default shipping), Sign-In & Password (`GET`/`POST /store/customers/me/password` to set or change password), and Recent Orders (`medusa.store.order.list` with total & item count).
 
 ## SEO, Schemas & Adding New Products (CMS-Ready)
 - **Centralized SEO Layer**:

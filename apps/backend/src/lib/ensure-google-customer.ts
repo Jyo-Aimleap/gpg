@@ -20,9 +20,10 @@ export async function ensureGoogleCustomer({
   firstName = "",
   lastName = "",
 }: EnsureGoogleCustomerInput) {
+  const normalizedEmail = email.trim().toLowerCase()
   const customerModuleService = container.resolve(Modules.CUSTOMER)
   const existingCustomers = await customerModuleService.listCustomers({
-    email,
+    email: normalizedEmail,
     has_account: true,
   })
 
@@ -40,7 +41,7 @@ export async function ensureGoogleCustomer({
     input: {
       authIdentityId,
       customerData: {
-        email,
+        email: normalizedEmail,
         first_name: firstName,
         last_name: lastName,
         has_account: true,
