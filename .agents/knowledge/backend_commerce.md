@@ -7,6 +7,7 @@
 - **Admin Dashboard**: `admin: { disable: false }` builds and serves Medusa Admin at `/app`.
 - **Modules**:
   - `@medusajs/medusa/auth`: `auth-emailpass` (always) + `auth-google` (when `GOOGLE_CLIENT_ID` & `GOOGLE_CLIENT_SECRET` are set).
+  - Conditional `@medusajs/medusa/file` (`@medusajs/medusa/file-s3`, `id: "s3"`, `acl: false`) when `BUCKET_NAME`, `BUCKET_ENDPOINT`, `BUCKET_ACCESS_KEY_ID`, and `BUCKET_SECRET_ACCESS_KEY` are set (e.g., Railway Storage Bucket `gpg-media-staging`), with `file_url` defaulting to `FILE_PUBLIC_URL` or `${BACKEND_PUBLIC_URL}/media`.
   - Conditional Redis modules (when `REDIS_URL` is set):
     - `@medusajs/medusa/cache-redis`
     - `@medusajs/medusa/event-bus-redis`
@@ -47,9 +48,17 @@ Store supported currencies: `inr` (default), `usd`, `eur`, `gbp`, `aed`, `aud`.
 
 ---
 
+## Media Streaming, Bucket Upload & Storefront Rebuild
+
+- **Public Media Route (`apps/backend/src/api/middlewares.ts`)**: `GET /media/*` streams objects from `Modules.FILE` (`getDownloadStream`) with `Cache-Control: public, max-age=31536000, immutable` so private Railway Storage Buckets work cleanly with `<img>`, `og:image`, Google Shopping crawlers, and Cloudflare Edge CDN.
+- **Bucket Migration Script (`apps/backend/src/scripts/upload-media-to-bucket.ts`)**: Idempotent `medusa exec ./src/scripts/upload-media-to-bucket.ts` uploads `jars/*.webp` and `spices/*.webp` and attaches `thumbnail`, `images`, and `metadata.accent_image` to each product.
+- **Storefront Rebuild Subscriber (`apps/backend/src/subscribers/storefront-rebuild.ts`)**: Listens to `product.*` and `product-category.*` events and `POST`s to `STOREFRONT_DEPLOY_HOOK_URL` (15s debounce, no-op if unset).
+
+---
+
 ## Seeded Products (Matching Storefront Catalog)
 
-All 3 storefront products (`55g Jar`, `manage_inventory: true`, `100` units stocked at `India Warehouse`) are seeded idempotently with fixed psychological prices:
+All 3 storefront products (`55g Jar`, `manage_inventory: true`, `100` units stocked at `India Warehouse`, `Spice Powders` category, tags, and storefront `metadata`) are seeded idempotently with fixed psychological prices:
 
 | Product | Handle | SKU | INR | USD | EUR | GBP | AED | AUD |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |

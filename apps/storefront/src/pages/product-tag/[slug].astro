@@ -3,19 +3,22 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductCard from '../../components/sections/ProductCard.astro';
 import CatalogFilterBar from '../../components/sections/CatalogFilterBar.astro';
 import IconStripSection from '../../components/sections/IconStripSection.astro';
-import { PRODUCTS, TAG_LABELS } from '../../data/products';
+import { formatTagLabel, getCatalogProducts, getCatalogTags } from '../../lib/catalog';
 import { getTagSeo } from '../../data/seo';
 import { buildCollectionSchema, buildBreadcrumbSchema } from '../../lib/seo';
 
-export function getStaticPaths() {
-  return Object.keys(TAG_LABELS).map((slug) => ({
-    params: { slug },
+export async function getStaticPaths() {
+  const tags = await getCatalogTags();
+  return tags.map((tag) => ({
+    params: { slug: tag.slug },
+    props: { label: tag.label },
   }));
 }
 
 const { slug } = Astro.params;
-const label = TAG_LABELS[slug!] ?? slug!;
-const items = PRODUCTS.filter((p) => p.tags.includes(slug!));
+const products = await getCatalogProducts();
+const label = Astro.props.label ?? formatTagLabel(slug!);
+const items = products.filter((p) => p.tags.includes(slug!));
 const seo = getTagSeo(label);
 
 const schemas = [

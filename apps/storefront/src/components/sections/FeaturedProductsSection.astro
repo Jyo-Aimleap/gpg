@@ -1,6 +1,8 @@
 ---
-import { PRODUCTS } from '../../data/products';
+import { getCatalogProducts } from '../../lib/catalog';
 import ProductCard from './ProductCard.astro';
+
+const products = await getCatalogProducts();
 ---
 
 <section class="py-14 sm:py-20 bg-white" data-reveal>
@@ -18,7 +20,7 @@ import ProductCard from './ProductCard.astro';
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-      {PRODUCTS.map((product) => (
+      {products.map((product) => (
         <ProductCard product={product} />
       ))}
     </div>

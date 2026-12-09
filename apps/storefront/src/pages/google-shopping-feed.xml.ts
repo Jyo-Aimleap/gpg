@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { PRODUCTS } from '../data/products';
+import { getCatalogProducts } from '../lib/catalog';
 import { SITE_SEO } from '../data/seo';
 import { toAbsoluteUrl } from '../lib/seo';
 
@@ -17,11 +17,12 @@ function parseShippingWeight(weight: string): string | undefined {
   return match ? `${match[1]} g` : undefined;
 }
 
-export const GET: APIRoute = ({ site }) => {
+export const GET: APIRoute = async ({ site }) => {
   const baseUrl = toAbsoluteUrl('/', site);
   const { merchant, siteName, defaultDescription } = SITE_SEO;
+  const products = await getCatalogProducts();
 
-  const items = PRODUCTS.map((product) => {
+  const items = products.map((product) => {
     const link = toAbsoluteUrl(`/product/${product.slug}/`, site);
     const imageLink = toAbsoluteUrl(product.image, site);
     const shippingWeight = parseShippingWeight(product.weight);

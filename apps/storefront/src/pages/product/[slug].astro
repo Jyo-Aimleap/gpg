@@ -5,12 +5,14 @@ import IconStripSection from '../../components/sections/IconStripSection.astro';
 import BenefitsSplitSection from '../../components/sections/BenefitsSplitSection.astro';
 import QualityFreeFromSection from '../../components/sections/QualityFreeFromSection.astro';
 import FaqSection from '../../components/sections/FaqSection.astro';
-import { PRODUCTS, TAG_LABELS, type Product } from '../../data/products';
+import type { Product } from '../../data/products';
+import { formatTagLabel, getCatalogProducts } from '../../lib/catalog';
 import { FAQS } from '../../data/faqs';
 import { buildProductSchema, buildBreadcrumbSchema, buildFaqSchema } from '../../lib/seo';
 
-export function getStaticPaths() {
-  return PRODUCTS.map((product) => ({
+export async function getStaticPaths() {
+  const products = await getCatalogProducts();
+  return products.map((product) => ({
     params: { slug: product.slug },
     props: { product },
   }));
@@ -21,7 +23,8 @@ interface Props {
 }
 
 const { product } = Astro.props;
-const related = PRODUCTS.filter((p) => p.slug !== product.slug);
+const allProducts = await getCatalogProducts();
+const related = allProducts.filter((p) => p.slug !== product.slug);
 
 const twoPackPrice = product.price * 2;
 const threePackPrice = product.price * 3;
@@ -274,6 +277,7 @@ const schemas = [
               type="button"
               data-add-to-cart
               data-product-id={product.id}
+              data-variant-id={product.variantId || ''}
               data-product-name={product.name}
               data-product-price={product.price}
               data-product-image={product.image}
@@ -301,7 +305,7 @@ const schemas = [
                   href={`/product-tag/${tag}/`}
                   class="rounded-full bg-cream border border-sand px-3 py-1 text-forest lowercase hover:bg-sand transition-colors"
                 >
-                  {TAG_LABELS[tag] ?? tag}
+                  {formatTagLabel(tag)}
                 </a>
               ))}
             </div>

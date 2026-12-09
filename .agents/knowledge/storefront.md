@@ -7,9 +7,10 @@
 - **SDK Client**: `apps/storefront/src/lib/medusa.ts` initializes `Medusa` with `auth: { type: 'jwt' }`.
 
 ## Storefront Pages Wired to Medusa
-- **Cart Storage**: `BaseLayout.astro` persists cart items in `localStorage` (`gg_cart_v1`).
+- **Single Source of Truth (`src/lib/catalog.ts`)**: `getCatalogProducts()`, `getCatalogCategories()`, and `getCatalogTags()` fetch published products (`inr` region pricing, categories, tags, images, and `metadata`) from `medusa.store.product.list()`, falling back to `PRODUCTS` in `src/data/products.ts` if the backend is unreachable. Cached once per `astro build`; uncached in `astro dev` (`import.meta.env.DEV`).
+- **Cart Storage**: `BaseLayout.astro` persists cart items (including `variantId`) in `localStorage` (`gg_cart_v1`).
 - **Checkout (`src/pages/checkout.astro`)**:
-  - Fetches regions (`medusa.store.region.list()`) and resolves regional product variants (`medusa.store.product.list({ region_id })`) by matching storefront `id` → `slug` → Medusa `handle`.
+  - Fetches regions (`medusa.store.region.list()`) and resolves regional product variants (`medusa.store.product.list({ region_id })`) by matching `item.variantId` first, falling back to `id` → `slug` → Medusa `handle` (`variants[0]`) for legacy carts.
   - Contact-first form with HTML5 `autocomplete`, returning-customer & `gg_checkout_saved_v1` auto-prefill, sticky order summary with product thumbnails, ₹500 threshold progress bar + 1-click quick-add, dynamic total on the primary CTA, mobile sticky bottom bar, and pre-filled 1-tap Express WhatsApp order link.
   - Creates a Medusa cart, loads `India Warehouse` zone shipping options (`medusa.store.fulfillment.listCartOptions`), updates shipping/billing addresses, initiates `pp_system_default` payment session, and completes the order (`medusa.store.cart.complete`), clearing `gg_cart_v1`.
 - **Account & Google Login (`src/pages/my-account.astro`, `src/components/Navbar.astro`)**:
@@ -29,12 +30,11 @@
 - **Sitemaps, Feeds & AI Discovery**:
   - `@astrojs/sitemap` in `astro.config.mjs` generates `sitemap-index.xml` (filtering out `/cart`, `/checkout`, `/my-account`, `/auth`).
   - `public/robots.txt` disallows utility/auth paths and explicitly allows search & AI search bots (`OAI-SearchBot`, `ChatGPT-User`, `PerplexityBot`, `Google-Extended`).
-  - `src/pages/google-shopping-feed.xml.ts` generates `/google-shopping-feed.xml` (Google Merchant Center RSS 2.0) from `PRODUCTS` and `SITE_SEO`.
-  - `src/pages/llms.txt.ts` generates `/llms.txt` dynamically from `SITE_SEO`, `PRODUCTS`, and `FAQS`.
+  - `src/pages/google-shopping-feed.xml.ts` generates `/google-shopping-feed.xml` (Google Merchant Center RSS 2.0) from `getCatalogProducts()` and `SITE_SEO`.
+  - `src/pages/llms.txt.ts` generates `/llms.txt` dynamically from `SITE_SEO`, `getCatalogProducts()`, and `FAQS`.
 - **Adding New Products (Automatic vs. Manual Checklist)**:
-  - Adding a product to `PRODUCTS` in `src/data/products.ts` (or a future CMS/Medusa source) **automatically** generates its `/product/<slug>/` page with `Product` (including `sku`, `weight` in `GRM`, `countryOfOrigin`, `OfferShippingDetails`, `MerchantReturnPolicy`), `BreadcrumbList`, and `FAQPage` schemas, Open Graph (`og:type="product"`), plus entries in `sitemap-index.xml`, `/google-shopping-feed.xml`, `/llms.txt`, and `/shop/` `ItemList` schema.
+  - Adding a published product in Medusa Admin (or `seed.ts`) **automatically** generates its `/product/<slug>/` page, `/product-category/<slug>/`, and `/product-tag/<slug>/` routes on rebuild, along with `Product` (`sku`, `weight` in `GRM`, `countryOfOrigin`, `OfferShippingDetails`, `MerchantReturnPolicy`), `BreadcrumbList`, and `FAQPage` schemas, Open Graph (`og:type="product"`), `sitemap-index.xml`, `/google-shopping-feed.xml`, `/llms.txt`, and `/shop/` `ItemList` schema.
   - **Weight parsing**: Keep `weight` formatted with grams (e.g., `'55g Jar'`) so `weight` (`GRM`) in `Product` schema and `g:shipping_weight` in the Shopping feed parse automatically.
-  - **New categories**: Add any new `categorySlug` to `getStaticPaths()` in `src/pages/product-category/[slug].astro` (and optionally add a custom override in `CATEGORY_SEO_OVERRIDES` in `src/data/seo.ts`).
-  - **New tags**: Add new tag slugs and display labels to `TAG_LABELS` in `src/data/products.ts` so `/product-tag/<slug>/` routes and `getTagSeo()` metadata generate automatically.
+  - **New categories & tags**: `getCatalogCategories()` and `getCatalogTags()` derive routes dynamically from Medusa products; optionally add custom SEO overrides in `CATEGORY_SEO_OVERRIDES` (`src/data/seo.ts`) or `TAG_LABELS` (`src/data/products.ts`).
   - **New static pages**: Add a `PAGE_SEO` entry in `src/data/seo.ts`; for private/utility pages, set `noindex: true` and add the path prefix to `NOINDEX_PREFIXES` in `astro.config.mjs` and `public/robots.txt`.
   - **Barcodes / GTINs**: If products get GTIN/EAN barcodes later, add `gtin` to `Product`, `buildProductSchema()` in `src/lib/seo.ts`, and `g:gtin` (and set `g:identifier_exists` to `true`) in `src/pages/google-shopping-feed.xml.ts`.

@@ -78,6 +78,7 @@ const { product } = Astro.props;
       type="button"
       data-add-to-cart
       data-product-id={product.id}
+      data-variant-id={product.variantId || ''}
       data-product-name={product.name}
       data-product-price={product.price}
       data-product-image={product.image}

@@ -1,11 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { PRODUCTS } from '../data/products';
+import { getCatalogProducts } from '../lib/catalog';
 import { PAGE_SEO } from '../data/seo';
 
-const slugMap = Object.fromEntries(PRODUCTS.map((p) => [p.id, p.slug]));
-const productMeta = PRODUCTS.map((p) => ({
+const products = await getCatalogProducts();
+const slugMap = Object.fromEntries(products.map((p) => [p.id, p.slug]));
+const productMeta = products.map((p) => ({
   id: p.id,
+  variantId: p.variantId,
   slug: p.slug,
   name: p.name,
   price: p.price,
@@ -62,7 +64,7 @@ const productMeta = PRODUCTS.map((p) => ({
           start with our malabar bestsellers
         </p>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {PRODUCTS.map((product) => (
+          {products.map((product) => (
             <div class="rounded-2xl border border-line bg-white p-4 flex flex-col justify-between gap-3 shadow-2xs">
               <a href={`/product/${product.slug}/`} class="group flex items-center gap-3.5">
                 <div
@@ -345,6 +347,7 @@ const productMeta = PRODUCTS.map((p) => ({
 
   interface LocalCartItem {
     id: string;
+    variantId?: string;
     name: string;
     price: number;
     image: string;
@@ -354,6 +357,7 @@ const productMeta = PRODUCTS.map((p) => ({
 
   interface ProductMetaItem {
     id: string;
+    variantId?: string;
     slug: string;
     name: string;
     price: number;
@@ -554,6 +558,7 @@ const productMeta = PRODUCTS.map((p) => ({
         } else {
           cartNow.push({
             id: suggestion.id,
+            variantId: suggestion.variantId,
             name: suggestion.name,
             price: suggestion.price,
             image: suggestion.image,
@@ -820,9 +825,21 @@ const productMeta = PRODUCTS.map((p) => ({
       const packMatch = item.id.match(/^(.+)-pack-(\d+)$/);
       const baseId = packMatch ? packMatch[1] : item.id;
       const multiplier = packMatch ? Number(packMatch[2]) : 1;
-      const handle = slugMap[baseId] || baseId;
-      const product = products.find((p: any) => p.handle === handle);
-      const variantId = product?.variants?.[0]?.id;
+
+      let variantId: string | undefined;
+      if (item.variantId) {
+        const matched = products.find((p: any) =>
+          p.variants?.some((v: any) => v.id === item.variantId)
+        );
+        if (matched) variantId = item.variantId;
+      }
+
+      if (!variantId) {
+        const handle = slugMap[baseId] || baseId;
+        const product = products.find((p: any) => p.handle === handle);
+        variantId = product?.variants?.[0]?.id;
+      }
+
       if (variantId) {
         qtyByVariant.set(variantId, (qtyByVariant.get(variantId) || 0) + item.qty * multiplier);
       }
@@ -1060,6 +1077,7 @@ const productMeta = PRODUCTS.map((p) => ({
       } else {
         cartNow.push({
           id: item.id,
+          variantId: item.variantId,
           name: item.name,
           price: item.price,
           image: item.image,

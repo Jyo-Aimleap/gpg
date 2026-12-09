@@ -1,5 +1,7 @@
 ---
-import { PRODUCTS } from '../data/products';
+import { getCatalogProducts } from '../lib/catalog';
+
+const products = await getCatalogProducts();
 ---
 
 <div
@@ -61,7 +63,7 @@ import { PRODUCTS } from '../data/products';
         Start with our top sellers
       </p>
       <div class="space-y-2.5">
-        {PRODUCTS.map((product) => (
+        {products.map((product) => (
           <div class="flex items-center gap-3 p-2.5 rounded-2xl border border-line bg-cream/40">
             <div
               class="w-14 h-14 rounded-xl shrink-0 flex items-center justify-center overflow-hidden p-1.5"
@@ -86,6 +88,7 @@ import { PRODUCTS } from '../data/products';
               type="button"
               data-add-to-cart
               data-product-id={product.id}
+              data-variant-id={product.variantId || ''}
               data-product-name={product.name}
               data-product-price={product.price}
               data-product-image={product.image}

@@ -93,6 +93,48 @@ if (redisUrl) {
   )
 }
 
+const bucketName = process.env.BUCKET_NAME || process.env.BUCKET
+const bucketEndpoint = process.env.BUCKET_ENDPOINT || process.env.ENDPOINT
+const bucketAccessKeyId =
+  process.env.BUCKET_ACCESS_KEY_ID || process.env.ACCESS_KEY_ID
+const bucketSecretAccessKey =
+  process.env.BUCKET_SECRET_ACCESS_KEY || process.env.SECRET_ACCESS_KEY
+
+if (bucketName && bucketEndpoint && bucketAccessKeyId && bucketSecretAccessKey) {
+  const publicBackendUrl = (
+    process.env.BACKEND_PUBLIC_URL ||
+    (process.env.RAILWAY_PUBLIC_DOMAIN
+      ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`
+      : "http://localhost:9000")
+  ).replace(/\/+$/, "")
+
+  modules.push({
+    resolve: "@medusajs/medusa/file",
+    options: {
+      providers: [
+        {
+          resolve: "@medusajs/medusa/file-s3",
+          id: "s3",
+          options: {
+            file_url: (
+              process.env.FILE_PUBLIC_URL || `${publicBackendUrl}/media`
+            ).replace(/\/+$/, ""),
+            access_key_id: bucketAccessKeyId,
+            secret_access_key: bucketSecretAccessKey,
+            region: process.env.BUCKET_REGION || process.env.REGION || "auto",
+            bucket: bucketName,
+            endpoint: bucketEndpoint,
+            acl: false,
+            additional_client_config: {
+              forcePathStyle: process.env.BUCKET_FORCE_PATH_STYLE === "true",
+            },
+          },
+        },
+      ],
+    },
+  })
+}
+
 export default defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,

@@ -3,9 +3,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductCard from '../components/sections/ProductCard.astro';
 import CatalogFilterBar from '../components/sections/CatalogFilterBar.astro';
 import IconStripSection from '../components/sections/IconStripSection.astro';
-import { PRODUCTS } from '../data/products';
+import { getCatalogProducts } from '../lib/catalog';
 import { PAGE_SEO } from '../data/seo';
 import { buildCollectionSchema, buildBreadcrumbSchema } from '../lib/seo';
+
+const products = await getCatalogProducts();
 
 const schemas = [
   buildCollectionSchema(
@@ -13,7 +15,7 @@ const schemas = [
       name: 'Shop All Spices',
       description: PAGE_SEO.shop.description,
       path: '/shop/',
-      products: PRODUCTS,
+      products,
     },
     Astro.site
   ),
@@ -44,10 +46,10 @@ const schemas = [
 
   <section class="pt-5 pb-12 sm:pt-7 sm:pb-16 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-      <CatalogFilterBar count={PRODUCTS.length} />
+      <CatalogFilterBar count={products.length} />
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-7 lg:gap-8" data-reveal>
-        {PRODUCTS.map((product) => (
+        {products.map((product) => (
           <ProductCard product={product} />
         ))}
       </div>

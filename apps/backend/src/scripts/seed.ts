@@ -16,6 +16,7 @@ import {
   createUserAccountWorkflow,
   linkSalesChannelsToApiKeyWorkflow,
   linkSalesChannelsToStockLocationWorkflow,
+  updateProductsWorkflow,
   updateStoresWorkflow,
 } from "@medusajs/medusa/core-flows"
 
@@ -339,14 +340,79 @@ export default async function seed({ container }: ExecArgs) {
     logger.info(`Created ${optionsToCreate.length} shipping option(s).`)
   }
 
-  // 6. Sample Products (matching storefront catalog) with fixed 6-currency pricing
+  // 6. Categories, Tags & Sample Products (matching storefront catalog)
+  let [spicePowdersCategory] =
+    await productModuleService.listProductCategories({
+      handle: "spice-powders",
+    })
+  if (!spicePowdersCategory) {
+    spicePowdersCategory = await productModuleService.createProductCategories({
+      name: "Spice Powders",
+      handle: "spice-powders",
+      is_active: true,
+      is_internal: false,
+    })
+  }
+
+  const allTagValues = [
+    "ground-nutmeg",
+    "jaathikka-podi",
+    "kerala-spices",
+    "malabar-black-pepper-powder",
+    "malabar-nutmeg",
+    "nutmeg-powder",
+    "organic-spices",
+    "pure-nutmeg",
+  ]
+  const existingTags = await productModuleService.listProductTags({
+    value: allTagValues,
+  })
+  const tagByValue = new Map(existingTags.map((t) => [t.value, t]))
+  const missingTagValues = allTagValues.filter((v) => !tagByValue.has(v))
+  if (missingTagValues.length > 0) {
+    const createdTags = await productModuleService.createProductTags(
+      missingTagValues.map((value) => ({ value }))
+    )
+    for (const tag of createdTags) {
+      tagByValue.set(tag.value, tag)
+    }
+  }
+
   const sampleProducts = [
     {
-      title: "Malabar Nutmeg Powder",
+      title: "Nutmeg Powder",
       handle: "nutmeg-powder",
       description:
-        "Authentic Malabar nutmeg powder, traditionally hand-milled to preserve its natural aroma, warmth and rich flavour.",
+        "Authentic Malabar nutmeg powder, traditionally hand-milled to preserve its natural aroma, warmth and rich flavour. Made from carefully selected nutmeg sourced from the certified Malabar region, with no additives or fillers.",
       sku: "GPG-NUTMEG-55G",
+      tags: [
+        "ground-nutmeg",
+        "jaathikka-podi",
+        "kerala-spices",
+        "malabar-nutmeg",
+        "nutmeg-powder",
+        "organic-spices",
+        "pure-nutmeg",
+      ],
+      metadata: {
+        original_price_inr: 210,
+        discount_badge: "-20%",
+        weight: "55g Jar",
+        benefit_tag: "+ rich malabar aroma",
+        card_bg: "#e05336",
+        rating_count: "4.9",
+        accent_image: "/images/spices/nutmeg.webp",
+        highlights: [
+          "100% pure single-origin Malabar nutmeg (Jaathikka Podi)",
+          "Hand-selected, naturally dried, and small-batch milled",
+          "No fillers, colours, anti-caking agents, or preservatives",
+        ],
+        specialities: [
+          { label: "warm malabar aroma", icon: "aroma" },
+          { label: "calming bedtime milk", icon: "moon" },
+          { label: "payasam & baking", icon: "bowl" },
+        ],
+      },
       prices: [
         { currency_code: "inr", amount: 169 },
         { currency_code: "usd", amount: 5.99 },
@@ -357,11 +423,31 @@ export default async function seed({ container }: ExecArgs) {
       ],
     },
     {
-      title: "Malabar Black Pepper Powder",
+      title: "Black Pepper Powder",
       handle: "black-pepper-powder",
       description:
-        "Bold, freshly milled Malabar black pepper powder with vibrant pungency and warm spice notes.",
+        "Experience the bold aroma and natural warmth of authentic Malabar black pepper. Grandpa's Garden Black Pepper Powder is made from carefully selected peppercorns and finely ground to preserve its distinctive flavour, making it an essential spice for everyday cooking.",
       sku: "GPG-PEPPER-55G",
+      tags: ["malabar-black-pepper-powder", "kerala-spices", "organic-spices"],
+      metadata: {
+        original_price_inr: 250,
+        discount_badge: "-20%",
+        weight: "55g Jar",
+        benefit_tag: "+ bold piperine warmth",
+        card_bg: "#1f6b3a",
+        rating_count: "4.9",
+        accent_image: "/images/spices/pepper.webp",
+        highlights: [
+          "Single-origin Malabar peppercorns with rich piperine warmth",
+          "Finely ground in small batches for maximum freshness",
+          "100% pure — nothing added, ever",
+        ],
+        specialities: [
+          { label: "bold piperine heat", icon: "flame" },
+          { label: "natural immunity", icon: "shield" },
+          { label: "rasam & stir-fries", icon: "pan" },
+        ],
+      },
       prices: [
         { currency_code: "inr", amount: 199 },
         { currency_code: "usd", amount: 6.99 },
@@ -372,11 +458,31 @@ export default async function seed({ container }: ExecArgs) {
       ],
     },
     {
-      title: "Malabar Cardamom Powder",
+      title: "Cardamom Powder",
       handle: "cardamom-powder",
       description:
-        "Fragrant green cardamom pods from the Western Ghats, finely milled in small batches.",
+        "Experience the rich aroma and distinctive flavour of authentic Malabar cardamom. Grandpa's Garden Cardamom Powder is made from premium Kerala cardamom and is perfect for adding a naturally fragrant touch to your favourite dishes and beverages.",
       sku: "GPG-CARDAMOM-55G",
+      tags: ["kerala-spices", "organic-spices"],
+      metadata: {
+        original_price_inr: 265,
+        discount_badge: "-25%",
+        weight: "55g Jar",
+        benefit_tag: "+ fragrant green pods",
+        card_bg: "#6ab439",
+        rating_count: "5.0",
+        accent_image: "/images/spices/cardamom.webp",
+        highlights: [
+          "Aromatic green Kerala cardamom pods, freshly milled",
+          "Ideal for chai, payasam, baking, and traditional curries",
+          "Sealed tight to lock in essential oils",
+        ],
+        specialities: [
+          { label: "queen of spices", icon: "spark" },
+          { label: "chai & filter coffee", icon: "cup" },
+          { label: "fresh green pods", icon: "leaf" },
+        ],
+      },
       prices: [
         { currency_code: "inr", amount: 199 },
         { currency_code: "usd", amount: 6.99 },
@@ -388,12 +494,15 @@ export default async function seed({ container }: ExecArgs) {
     },
   ]
 
-  const existingProducts = await productModuleService.listProducts({
-    handle: sampleProducts.map((p) => p.handle),
-  })
-  const existingHandles = new Set(existingProducts.map((p) => p.handle))
+  const existingProducts = await productModuleService.listProducts(
+    { handle: sampleProducts.map((p) => p.handle) },
+    { relations: ["categories", "tags"] }
+  )
+  const existingByHandle = new Map(
+    existingProducts.map((p) => [p.handle, p])
+  )
   const productsToCreate = sampleProducts.filter(
-    (p) => !existingHandles.has(p.handle)
+    (p) => !existingByHandle.has(p.handle)
   )
 
   if (productsToCreate.length > 0) {
@@ -406,6 +515,11 @@ export default async function seed({ container }: ExecArgs) {
           status: ProductStatus.PUBLISHED,
           shipping_profile_id: shippingProfile.id,
           sales_channels: [{ id: defaultSalesChannel.id }],
+          category_ids: [spicePowdersCategory.id],
+          tag_ids: p.tags
+            .map((t) => tagByValue.get(t)?.id)
+            .filter(Boolean) as string[],
+          metadata: p.metadata,
           options: [{ title: "Size", values: ["55g Jar"] }],
           variants: [
             {
@@ -421,6 +535,46 @@ export default async function seed({ container }: ExecArgs) {
     })
     logger.info(
       `Created ${productsToCreate.length} product(s): ${productsToCreate.map((p) => p.handle).join(", ")}.`
+    )
+  }
+
+  // Backfill categories, tags, and storefront metadata on existing seeded products
+  const productsToBackfill = existingProducts.filter((existing) => {
+    const meta = (existing.metadata || {}) as Record<string, unknown>
+    return (
+      !meta.card_bg ||
+      !(existing.categories && existing.categories.length > 0) ||
+      !(existing.tags && existing.tags.length > 0)
+    )
+  })
+
+  if (productsToBackfill.length > 0) {
+    await updateProductsWorkflow(container).run({
+      input: {
+        products: productsToBackfill.map((existing) => {
+          const seedDef = sampleProducts.find(
+            (s) => s.handle === existing.handle
+          )!
+          const currentMeta = (existing.metadata || {}) as Record<
+            string,
+            unknown
+          >
+          return {
+            id: existing.id,
+            category_ids: [spicePowdersCategory.id],
+            tag_ids: seedDef.tags
+              .map((t) => tagByValue.get(t)?.id)
+              .filter(Boolean) as string[],
+            metadata: {
+              ...seedDef.metadata,
+              ...currentMeta,
+            },
+          }
+        }),
+      },
+    })
+    logger.info(
+      `Backfilled metadata/categories/tags for ${productsToBackfill.length} existing product(s).`
     )
   }
 

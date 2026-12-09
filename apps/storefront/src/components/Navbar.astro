@@ -1,6 +1,8 @@
 ---
-import { PRODUCTS } from '../data/products';
+import { getCatalogProducts } from '../lib/catalog';
+import type { Product } from '../data/products';
 
+const products = await getCatalogProducts();
 const currentPath = Astro.url.pathname;
 
 const navLinks = [
@@ -18,7 +20,7 @@ const shopCategories = [
   { key: 'nutmeg-powder', label: 'nutmeg & jaathikka', href: '/product-tag/nutmeg-powder/' },
 ];
 
-function getProductMenuKeys(p: (typeof PRODUCTS)[number]) {
+function getProductMenuKeys(p: Product) {
   return ['all', p.categorySlug, 'best-sellers', ...p.tags].join(' ');
 }
 ---
@@ -210,7 +212,7 @@ function getProductMenuKeys(p: (typeof PRODUCTS)[number]) {
           <!-- Right Colorful Product Cards Grid -->
           <div class="col-span-8 lg:col-span-9 p-5 sm:p-6 bg-white">
             <div class="grid grid-cols-3 lg:grid-cols-4 gap-3.5 max-h-[380px] overflow-y-auto pr-1">
-              {PRODUCTS.map((product) => (
+              {products.map((product) => (
                 <a
                   href={`/product/${product.slug}/`}
                   data-product-keys={getProductMenuKeys(product)}
@@ -299,7 +301,7 @@ function getProductMenuKeys(p: (typeof PRODUCTS)[number]) {
         </span>
       </button>
       <div id="gg-mobile-shop-grid" class="grid grid-cols-2 gap-2">
-        {PRODUCTS.map((product) => (
+        {products.map((product) => (
           <a
             href={`/product/${product.slug}/`}
             style={`background-color: ${product.cardBg}`}

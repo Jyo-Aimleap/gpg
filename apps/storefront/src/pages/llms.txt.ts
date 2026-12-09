@@ -1,11 +1,12 @@
 import type { APIRoute } from 'astro';
-import { PRODUCTS } from '../data/products';
+import { getCatalogProducts } from '../lib/catalog';
 import { FAQS } from '../data/faqs';
 import { SITE_SEO } from '../data/seo';
 import { toAbsoluteUrl } from '../lib/seo';
 
-export const GET: APIRoute = ({ site }) => {
-  const productLines = PRODUCTS.map(
+export const GET: APIRoute = async ({ site }) => {
+  const products = await getCatalogProducts();
+  const productLines = products.map(
     (p) =>
       `- [${p.name} (${p.weight})](${toAbsoluteUrl(`/product/${p.slug}/`, site)}): ₹${p.price} INR (MRP ₹${p.originalPrice} INR) — ${p.shortDescription}`
   ).join('\n');

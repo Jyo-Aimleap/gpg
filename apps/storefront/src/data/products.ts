@@ -3,8 +3,17 @@ export interface SpecialityBadge {
   icon: 'aroma' | 'moon' | 'bowl' | 'flame' | 'shield' | 'pan' | 'spark' | 'cup' | 'leaf';
 }
 
+export interface ProductVariant {
+  id: string;
+  title: string;
+  sku?: string;
+  price: number;
+}
+
 export interface Product {
   id: string;
+  variantId?: string;
+  variants?: ProductVariant[];
   slug: string;
   name: string;
   price: number;

@@ -124,6 +124,7 @@ const robotsContent = noindex ? 'noindex, nofollow' : 'index, follow';
     <script>
       interface CartItem {
         id: string;
+        variantId?: string;
         name: string;
         price: number;
         image: string;
@@ -241,6 +242,7 @@ const robotsContent = noindex ? 'noindex, nofollow' : 'index, follow';
         const addBtn = target.closest('[data-add-to-cart]') as HTMLElement | null;
         if (addBtn) {
           const id = addBtn.dataset.productId || '';
+          const variantId = addBtn.dataset.variantId || undefined;
           const name = addBtn.dataset.productName || '';
           const price = Number(addBtn.dataset.productPrice || '0');
           const image = addBtn.dataset.productImage || '';
@@ -249,9 +251,13 @@ const robotsContent = noindex ? 'noindex, nofollow' : 'index, follow';
           const qty = Math.max(1, Number(addBtn.dataset.productQty || '1'));
 
           const cart = readCart();
-          const existing = cart.find((i) => i.id === id);
-          if (existing) existing.qty += qty;
-          else cart.push({ id, name, price, image, weight, bg, qty });
+          const existing = cart.find((i) => i.id === id && (!variantId || i.variantId === variantId));
+          if (existing) {
+            existing.qty += qty;
+            if (variantId && !existing.variantId) existing.variantId = variantId;
+          } else {
+            cart.push({ id, variantId, name, price, image, weight, bg, qty });
+          }
           saveCart(cart);
           openCart();
           return;
