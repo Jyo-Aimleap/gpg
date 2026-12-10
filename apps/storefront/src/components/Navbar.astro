@@ -258,9 +258,9 @@ function getProductMenuKeys(p: Product) {
   role="dialog"
   aria-modal="true"
   aria-label="Mobile navigation"
-  class="fixed top-0 left-0 z-50 h-full w-80 max-w-[85vw] bg-white shadow-2xl -translate-x-full transition-transform duration-300 ease-out flex flex-col justify-between p-6 md:hidden"
+  class="fixed top-0 left-0 z-50 h-full w-80 max-w-[85vw] bg-white shadow-2xl -translate-x-full transition-transform duration-300 ease-out flex flex-col justify-between overflow-y-auto overscroll-contain p-6 md:hidden"
 >
-  <div class="space-y-6">
+  <div class="space-y-6 shrink-0">
     <div class="flex items-center justify-between">
       <span class="font-head text-lg font-extrabold lowercase text-forest">grandpa's garden</span>
       <button
@@ -323,7 +323,7 @@ function getProductMenuKeys(p: Product) {
     </div>
   </div>
 
-  <div class="space-y-2.5 pt-6 border-t border-line">
+  <div class="space-y-2.5 pt-6 border-t border-line shrink-0">
     <a
       href="/shop/"
       class="block text-center rounded-full bg-green hover:bg-green-hover text-white font-bold text-sm lowercase py-3 transition-colors"
